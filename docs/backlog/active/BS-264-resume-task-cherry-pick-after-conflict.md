@@ -1,10 +1,11 @@
 # BS-264 · Account for remaining task commits after a cherry-pick conflict
 
-- **Order:** 70
 - **Scope:** Integration and acceptance in the [English](../../../templates/en/skills/backslop-batch/SKILL.md) and [Russian](../../../templates/skills/backslop-batch/SKILL.md) batch skills
 - **Created:** 2026-12-03
 - **Dependencies:** none
 - **Cost:** —
+- **Previous order:** 70
+- **Taken:** 2026-12-03
 
 ## Context
 
