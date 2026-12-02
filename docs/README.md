@@ -4,6 +4,7 @@ The canonical project documentation. For current work, use `node bin/backslop.js
 
 | Document | Topic | Status |
 |---|---|---|
+| [PRODUCT.md](PRODUCT.md) | Product purpose, audience and principles, including current limitations | Living |
 | [reference/](reference/README.md) | Subsystem reference: layout and file formats, the CLI, lint gates, the finding verification protocol, the orchestrator contract (page 05), and the module map with contributor recipes (page 06) | Living |
 | [GLOSSARY.md](GLOSSARY.md) | Normative terminology: one concept, one name | Living |
 | [ROLES.md](ROLES.md) | Who decides what in the tracker: worker, approver, owner | Living |
@@ -41,10 +42,22 @@ Every ADR must be linked from this file — lint gate 8 checks the link — and 
 
 ## Guarded statements
 
-Each block quotes a statement of the README or the reference that a code change can make stale. Lint gate 10 fails when the quoted statement changes, so an edit of it updates its block in the same pass.
+Each block quotes a statement from project documentation, including current behavior and product direction. Lint gate 10 fails when the quoted statement changes, so an edit of it updates its block in the same pass.
 
 <details>
 <summary>Quoted statements</summary>
+
+<!-- quote:PRODUCT.md -->
+```text
+Backslop serves a developer working across agent sessions, tools, and models who needs to assess the outcome behind an agent's claim that work is done. It also preserves current project knowledge independently of task tracking.
+```
+<!-- /quote -->
+
+<!-- quote:PRODUCT.md -->
+```text
+For an external issue, a local backslop card must contain the full source task statement: context, requested work, constraints, and acceptance criteria. Retain the external identifier or link for provenance; a link or short summary alone is not the local task.
+```
+<!-- /quote -->
 
 <!-- quote:reference/02-cli.md -->
 ```text

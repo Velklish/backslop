@@ -4,6 +4,14 @@ A task tracker and decision log for coding agents, stored in your Git repository
 
 backslop keeps tasks, architectural decisions, and project documentation next to the code. Agents can read and update them with a CLI, so the next session can pick up where the last one left off. You do not need a hosted tracker, a database, or an MCP server.
 
+It is for developers working across agent sessions, tools, and models who need to assess the outcome behind an agent's claim that work is done. It also preserves current project knowledge: reference, ADRs, and a glossary are valuable even without task tracking.
+
+The [product purpose and principles](docs/PRODUCT.md) guide backslop: data lives alongside code in ordinary files readable and editable without a special UI; data and tools remain useful across agents; and individual tools should be usable without adopting the complete workflow. The last principle is a direction, not a claim that the current bundled setup offers independently installable tools or documentation-only setup.
+
+The goal is to make unresolved criteria, missing checks, limitations, and workarounds visible by default, with completion conditions enforced only when explicitly enabled by a project. This is product direction, not a description of every current gate. Structural checks cannot determine whether an outcome is true; a person or agent must judge the evidence.
+
+When a project uses an external issue tracker, keep the full source task statement in a local backslop card, including context, requested work, constraints, and acceptance criteria, with the external identifier or link for provenance. A link or summary alone is not the task. This duplication does not synchronize trackers or make backslop the team's primary tracker. See the [examples and current limitations](docs/PRODUCT.md#examples).
+
 ## What you can do
 
 - **Track work in Git.** Create tasks, prioritize the queue, and record findings. Each task has its own file, so agents working on separate tasks do not have to edit a shared task list.
