@@ -1,10 +1,11 @@
 # BS-258 · Connect task outcome criteria to results and unresolved gaps
 
-- **Order:** 20
 - **Scope:** [Task and result formats](../../reference/01-layout.md)
 - **Created:** 2026-10-28
-- **Dependencies:** [BS-257 — Purpose and principles](../active/BS-257-project-purpose-and-principles.md)
+- **Dependencies:** [BS-257 — Purpose and principles](BS-257-project-purpose-and-principles.md)
 - **Cost:** —
+- **Previous order:** 20
+- **Taken:** 2026-12-03
 
 ## Context
 

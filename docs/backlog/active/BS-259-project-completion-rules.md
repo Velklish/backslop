@@ -1,10 +1,11 @@
 # BS-259 · Check completion against explicitly enabled project rules
 
-- **Order:** 30
 - **Scope:** [CLI behavior](../../reference/02-cli.md) and [orchestrator contract](../../reference/05-orchestrator-contract.md)
 - **Created:** 2026-10-28
 - **Dependencies:** [BS-258 — Outcome criteria and gaps](BS-258-task-outcome-criteria.md)
 - **Cost:** —
+- **Previous order:** 30
+- **Taken:** 2026-12-03
 
 ## Context
 
