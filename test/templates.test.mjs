@@ -18,6 +18,35 @@ test('template parity: the composition and placeholders match', () => {
   assert.deepEqual(templateParity(), []);
 });
 
+test('acceptance cleanup safeguards are present in both template layers', () => {
+  for (const layer of ['en/', '']) {
+    for (const [file, section, step] of [
+      ['agents-section.md', '', 7],
+      ['skills/backslop-task/SKILL.md', '', 7],
+      ['skills/backslop-batch/SKILL.md', layer ? '## Integration and acceptance' : '## \u0421\u043b\u0438\u044f\u043d\u0438\u0435 \u0438 \u043f\u0440\u0438\u0451\u043c\u043a\u0430', 5],
+    ]) {
+      const source = readFileSync(path.join(TEMPLATES_DIR, layer, file), 'utf8');
+      const body = section ? source.slice(source.indexOf(section)) : source;
+      const line = body.split('\n').find(item => item.startsWith(`${step}. `));
+      assert.ok(line, `${layer}${file}: step ${step}`);
+      for (const phrase of ['git worktree remove <path>', 'git branch -d <branch>', 'git branch -D <branch>', '--force', 'tracks']) {
+        assert.ok(line.includes(phrase), `${layer}${file}: ${phrase}`);
+      }
+      assert.match(line, layer ? /Before removing either.*current task branch tip.*ancestor of the intended target/ : /\u0414\u043e \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f worktree \u0438\u043b\u0438 \u0432\u0435\u0442\u043a\u0438.*\u0442\u0435\u043a\u0443\u0449\u0430\u044f \u0433\u043e\u043b\u043e\u0432\u0430.*\u043f\u0440\u0435\u0434\u043e\u043a \u043d\u0443\u0436\u043d\u043e\u0439 \u0446\u0435\u043b\u0435\u0432\u043e\u0439 \u0432\u0435\u0442\u043a\u0438/);
+      assert.match(line, layer ? /exact reviewed worker head.*complete reviewed delta, including deletions and replacements.*actual accepted result/ : /\u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043d\u043e\u0439 \u043d\u0430 \u0440\u0435\u0432\u044c\u044e \u0433\u043e\u043b\u043e\u0432\u043e\u0439 worker.*\u0432\u043a\u043b\u044e\u0447\u0430\u044f \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f \u0438 \u0437\u0430\u043c\u0435\u043d\u044b.*\u0444\u0430\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u043e\u043c \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0435 \u043f\u0440\u0438\u0451\u043c\u043a\u0438/);
+      assert.match(line, layer ? /proof is incomplete.*retain both/ : /\u0434\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u0430 \u043d\u0435\u043f\u043e\u043b\u043d\u044b.*\u0441\u043e\u0445\u0440\u0430\u043d\u0438 \u0438 worktree, \u0438 \u0432\u0435\u0442\u043a\u0443/);
+      assert.match(line, /upstream/);
+      assert.match(line, layer
+        ? /Retain the exact proven tip.*known writer cannot change the branch during cleanup.*git worktree remove <path>.*Immediately before any branch deletion, re-read the branch tip.*if it moved or cannot be read.*Only then try `git branch -d <branch>`/
+        : /\u0421\u043e\u0445\u0440\u0430\u043d\u0438 \u0442\u043e\u0447\u043d\u0443\u044e \u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043d\u0443\u044e \u0433\u043e\u043b\u043e\u0432\u0443.*\u043d\u0435 \u043c\u043e\u0433\u0443\u0442 \u0438\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0432\u0435\u0442\u043a\u0443.*git worktree remove <path>.*\u043f\u0435\u0440\u0435\u0434 \u043b\u044e\u0431\u044b\u043c \u0443\u0434\u0430\u043b\u0435\u043d\u0438\u0435\u043c \u0432\u0435\u0442\u043a\u0438 \u0437\u0430\u043d\u043e\u0432\u043e \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0439.*\u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0430\u0441\u044c \u0438\u043b\u0438 \u0435\u0451 \u043d\u0435\u043b\u044c\u0437\u044f \u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0442\u044c.*`git branch -d <branch>`/);
+      if (section) {
+        const check = body.split('\n').find(item => item.startsWith('3. '));
+        assert.match(check, layer ? /complete reviewed worker delta.*deletions and replacements/ : /\u043f\u043e\u043b\u043d\u044b\u0439 diff worker.*\u0443\u0434\u0430\u043b\u0435\u043d\u0438\u044f \u0438 \u0437\u0430\u043c\u0435\u043d\u044b/);
+      }
+    }
+  }
+});
+
 test('template parity and slot messages follow the project language', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'backslop-templates-'));
   try {

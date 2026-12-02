@@ -334,7 +334,7 @@ Behaviour:
 - The current tree and branch are not listed; a branch without a worktree is listed only when it carries task commits not in `HEAD`. A branch name is always read as a revision, even when it equals a path (`docs`).
 - A `git log` failure for a branch gives `pending: null` in `--json` and the line "task commits not in HEAD: could not be checked" rather than an empty list; a branch without a worktree with that answer stays listed.
 - For a `prunable` worktree — its directory is gone — `git status` is not called, `dirty` is `null`, and instead of the uncommitted line the listing prints "directory is gone — git worktree prune". A `locked` worktree gets the line "locked — git worktree unlock, then remove".
-- The command only observes: `git worktree remove` and `git branch -D` remove.
+- The command only observes; it does not remove worktrees or branches, prove squash integration, or detect live sessions. Cleanup follows step 7 of the managed instructions, including proof of the current tip against the intended target before either removal and the safeguards for `git branch -D`; squash proof covers the complete reviewed delta, including deletions and replacements.
 
 Output: the text listing, or `--json`: [05 § `tracks --json`](05-orchestrator-contract.md#tracks---json).
 

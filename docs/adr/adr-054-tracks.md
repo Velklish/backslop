@@ -17,7 +17,7 @@ Cleaning up after a worker run relied on the orchestrator's memory: the `backslo
 
 ## Decision
 
-- **Observation only** (`run` in `lib/tracks.js`). `tracks [--json]` prints the run's worktrees and branches and has no cleanup option; removal stays explicit, with `git worktree remove` and `git branch -D`.
+- **Observation only** (`run` in `lib/tracks.js`). `tracks [--json]` prints the run's worktrees and branches and has no cleanup option; removal follows the guarded acceptance recipe in [the managed instructions](../../AGENTS.md).
 - **Git is required, and a failed listing query refuses.** Outside a repository the command is refused. A failure of the queries that build the list — `rev-parse --is-inside-work-tree` other than "not a repository" (`insideRepo` in `lib/util.js`), `rev-parse --show-toplevel`, `worktree list` (`worktrees`) and `for-each-ref` (`localBranches`) — refuses instead of printing an empty list. Per-entry queries do not refuse: a failed `merge-base` reads as not merged, a failed `git log` gives `pending: null`, a failed `git status` gives `dirty: null`, and a failed `branch --show-current` reads as no current branch.
 - **What is listed.** Every worktree except the current one, always, merged or not, because it is removed as a directory. Every local branch except the current one and those checked out in a listed worktree, when it carries task commits outside HEAD or when that check failed.
 - **Each entry** carries `kind` (`worktree` or `branch`), `path`, `branch`, `head`, `merged`, `pending`, `dirty`, `prunable` and `locked`; `--json` prints `{ tracks, total }`.

@@ -216,6 +216,8 @@ The whole list is printed; no set of paths is computed, so there are no counts, 
 
 ## `tracks --json`
 
+`tracks` is read-only. Pending commit IDs cannot prove squash or cherry-pick integration, and the command cannot detect live sessions; cleanup follows step 7 of the managed instructions: prove the current tip against the intended target before either removal, and for squash or cherry-pick verify the complete reviewed delta including deletions and replacements against the accepted result.
+
 A real run with a worktree on branch `track-a` carrying one task commit, a modified and an untracked file; a detached worktree; and a branch `track-b` without a worktree carrying one task commit:
 
 ```json

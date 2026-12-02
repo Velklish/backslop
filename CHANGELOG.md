@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Task worktree cleanup** — after acceptance and session end, remove task worktrees and branches with explicit integration checks and safeguards for squash integration; bus-owned cleanup remains with its owner.
+
 - **README for new users** — explain the purpose and capabilities first, add a pinned quick start and a first-task example, and link to the reference for detailed CLI behavior. Clarify that initial gates contain only lint, adapters and hooks are opt-in, and agents populate the documentation skeleton.
 
 ## v1.0.0 — 2026-10-23
