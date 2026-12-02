@@ -1,10 +1,11 @@
 # BS-257 · Document Backslop purpose, audience and product principles
 
-- **Order:** 10
 - **Scope:** [Layout and project instructions](../../reference/01-layout.md)
 - **Created:** 2026-10-28
 - **Dependencies:** none
 - **Cost:** —
+- **Previous order:** 10
+- **Taken:** 2026-12-03
 
 ## Context
 

@@ -1,10 +1,11 @@
 # BS-262 · Remove the task worktree and branch as the last acceptance step
 
-- **Order:** 5
 - **Scope:** [Managed instructions](../../reference/05-orchestrator-contract.md) and [tracks](../../reference/02-cli.md#tracks)
 - **Created:** 2026-11-14
 - **Dependencies:** none
 - **Cost:** —
+- **Previous order:** 5
+- **Taken:** 2026-12-03
 
 ## Context
 
