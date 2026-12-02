@@ -152,6 +152,8 @@ Refusals:
 
 ### archive
 
+The task and result may contain locally referenced outcome criteria and unresolved gaps as described in [the format](01-layout.md#task-file). Archive preserves the task statement, including an external source copy; fold and show preserve and retrieve the task and result without interpreting missing responses as success. Existing records need no migration.
+
 Behaviour:
 
 - `git mv` into `archive/<id>-<slug>/task.md` and a `result.md` blank whose verification line names the gates command through the project's `cli`, and the mutation probe only where `probe` is declared. Outgoing and incoming links are rewritten across the repository's markdown, as `mv` does: inline links and images, both badge destinations, HTML `<a href>` and reference declarations keep their syntax while only the path changes; the card's link to itself becomes `task.md`, and a root link becomes `/<docs>/archive/<id>-<slug>/task.md` from the repository root — with the subproject's path in a monorepo.

@@ -93,6 +93,8 @@ The workflow separates implementation from acceptance:
 
 One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. Follow the [acceptance recipe](docs/reference/02-cli.md#fold) when folding: the draft and commit order are what preserve the task body, and attachments require an extra commit. Use `show N` to read a folded task later.
 
+Task cards can state observable outcome criteria with stable local references such as `C1`. The result responds to each with a supported claim and evidence, an unmet outcome or an unverified outcome and explanation, and records unresolved gaps and their effect. Missing information is unknown, not success. External tasks retain their complete source statement and identifier or link in the card. Existing records remain readable without migration; see the [format](docs/reference/01-layout.md#task-file).
+
 ## What goes into your repository
 
 With the default `docs` directory:

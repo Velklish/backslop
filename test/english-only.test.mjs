@@ -10,6 +10,26 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CYRILLIC = new RegExp(`[${String.fromCodePoint(0x0400)}-${String.fromCodePoint(0x04ff)}]`, 'u');
 const EVIDENCE = [
   {
+    file: 'docs/reference/01-layout.md', marker: '- **Outcome criteria.**',
+    literals: ['## \u041a\u0440\u0438\u0442\u0435\u0440\u0438\u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430'],
+    source: 'Exact Russian task heading; templates/task.md.',
+  },
+  {
+    file: 'docs/reference/01-layout.md', marker: '- **External source.**',
+    literals: ['## \u041a\u043e\u043d\u0442\u0435\u043a\u0441\u0442'],
+    source: 'Exact Russian task heading; templates/task.md.',
+  },
+  {
+    file: 'docs/reference/01-layout.md', marker: 'The result uses exact level-two headings',
+    literals: ['## \u041a\u0440\u0438\u0442\u0435\u0440\u0438\u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430', '## \u041d\u0435\u0440\u0435\u0448\u0451\u043d\u043d\u044b\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b'],
+    source: 'Exact Russian result headings; templates/result.md.',
+  },
+  {
+    file: 'docs/adr/adr-058-task-outcome-criteria.md', marker: 'Use ordinary Markdown in the existing files.',
+    literals: ['## \u041a\u0440\u0438\u0442\u0435\u0440\u0438\u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430', '## \u041d\u0435\u0440\u0435\u0448\u0451\u043d\u043d\u044b\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b'],
+    source: 'Exact Russian result headings; templates/result.md.',
+  },
+  {
     "file": "docs/archive/LOG.md",
     "marker": "- <a id=\"bs-14\"></a>",
     "literals": [

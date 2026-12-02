@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Task outcome criteria** — task and result templates connect stable local criterion references to supported, unmet or unverified outcomes and expose unresolved gaps; external task statements remain local. Legacy records remain readable without migration or new completion enforcement.
+
 - **Task worktree cleanup** — after acceptance and session end, remove task worktrees and branches with explicit integration checks and safeguards for squash integration; bus-owned cleanup remains with its owner.
 
 - **README for new users** — explain the purpose and capabilities first, add a pinned quick start and a first-task example, and link to the reference for detailed CLI behavior. Clarify that initial gates contain only lint, adapters and hooks are opt-in, and agents populate the documentation skeleton.

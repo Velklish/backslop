@@ -115,11 +115,15 @@ export function cleanup(root) {
   rmSync(root, { recursive: true, force: true });
 }
 
-// The paragraphs of the `result.md` template after the heading, with the id and date filled in as
-// `archive` lays them. The stub probe runs on them, not on an invented line.
+// The three required stub paragraphs as archive renders them, not the optional format instructions.
 export function resultTemplateParagraphs(lang, { id = 'BS-4', date = '2026-08-01' } = {}) {
   const text = renderTemplate(templateRel(lang, 'result.md'), { id, date, prefix: id.split('-')[0], cli: 'backslop', probeVerified: '' });
-  return text.trim().split(/\n\s*\n/).slice(1);
+  const paragraphs = text.trim().split(/\n\s*\n/).slice(1);
+  const stubs = paragraphs.filter((p) => p.includes('[TODO'));
+  if (stubs.length !== 3 || stubs.some((p, i) => p !== paragraphs[i] || !p.startsWith('**'))) {
+    throw new Error(`${lang}: expected the three opening result stub paragraphs`);
+  }
+  return stubs;
 }
 
 // The Russian expectations of the suite: the text of a `lang: ru` project comes from
