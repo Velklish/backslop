@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Batch integration after a conflict** — check which task commits remain after a conflicting cherry-pick, account for each expected SHA, and still compare the complete accepted diff.
+
 - **Task outcome criteria** — task and result templates connect stable local criterion references to supported, unmet or unverified outcomes and expose unresolved gaps; external task statements remain local. Legacy records remain readable without migration or new completion enforcement.
 
 - **Task worktree cleanup** — after acceptance and session end, remove task worktrees and branches with explicit integration checks and safeguards for squash integration; bus-owned cleanup remains with its owner.

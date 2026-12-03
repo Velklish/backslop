@@ -372,6 +372,8 @@ These are the commands an orchestrator uses to change the tracker. The behaviour
 - The rest of the worker boundary is stated by the brief template, [templates/en/brief.md](../../templates/en/brief.md).
 - The worker transport is the harness slot "How to raise a worker" in the `backslop-batch` skill; a new transport is a variant of that slot, and nothing changes in the CLI.
 
+After a conflict in a cherry-pick sequence, check the Git sequencer state and account for each expected remaining commit before acceptance. `git cherry-pick --quit` clears the sequence without applying its pending commits. [`tracks`](02-cli.md#tracks) lists task branches and worktrees; it does not report the Git sequencer. Use the complete diff check in the [batch acceptance recipe](../../templates/en/skills/backslop-batch/SKILL.md#integration-and-acceptance) to confirm that the result includes the intended changes.
+
 ## The managed block
 
 `init` writes the process section into `AGENTS.md` between the markers `<!-- backslop:start -->` and `<!-- backslop:end -->`; the rules are in [01 § Re-run init](01-layout.md#re-run-init).
