@@ -1,10 +1,11 @@
 # BS-263 · Verify folded task bodies before publication
 
-- **Order:** 60
 - **Scope:** [CLI reference: fold](../../reference/02-cli.md#fold) and the acceptance recipes
 - **Created:** 2026-12-03
 - **Dependencies:** none
 - **Cost:** —
+- **Previous order:** 60
+- **Taken:** 2026-12-03
 
 ## Context
 
