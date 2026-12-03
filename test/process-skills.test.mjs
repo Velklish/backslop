@@ -74,6 +74,19 @@ test('backslop-batch: text merge options choose conflicting hunks and preserve o
   }
 });
 
+test('backslop-batch: account for the cherry-pick tail after a conflict', () => {
+  const rel = 'skills/backslop-batch/SKILL.md';
+  const anchor = 'After a cherry-pick conflict';
+  const en = template(['en'], ...rel.split('/')).split('\n').find((line) => line.includes(anchor));
+  const ru = ruTwinLine(rel, anchor);
+  assert.match(en, /check the sequencer state and account for every remaining intended task SHA before acceptance/);
+  assert.match(en, /`git cherry-pick --quit` abandons the sequence; it does not apply the remaining commits/);
+  assert.match(en, /apply the remaining changes explicitly/);
+  assert.match(ru, /sequencer.*SHA/);
+  assert.match(ru, /`git cherry-pick --quit`.*\u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u044f\u0435\u0442/);
+  assert.match(ru, /\u043f\u0440\u0438\u043c\u0435\u043d\u0438 \u043e\u0441\u0442\u0430\u0432\u0448\u0438\u0435\u0441\u044f \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u044f\u0432\u043d\u043e/);
+});
+
 test('seed: the Russian adr-backfill reference puts the survey wording in a parenthesis', () => {
   const line = ruTwinLine('skills/backslop-seed/references/adr-backfill.md', 'Show the owner the complete list of candidates');
   assert.match(line, /\([^()]*AGENTS\.md\)/, 'the pointer to the owner-talk wording is a parenthesis, one voice per sentence');
