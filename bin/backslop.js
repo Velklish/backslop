@@ -7,7 +7,7 @@ import { TOOL_VERSION } from '../lib/version.js';
 import { projectHintsOrNull } from '../lib/config.js';
 import { RU, msg } from '../lib/i18n.js';
 
-const COMMANDS = ['init', 'new', 'mv', 'archive', 'fold', 'show', 'adr', 'brief', 'seed', 'status', 'lint', 'gates', 'tracks', 'links', 'hook', 'upgrade', 'migrate', 'changelog', 'merge-changelog'];
+const COMMANDS = ['init', 'new', 'mv', 'archive', 'fold', 'readiness', 'show', 'adr', 'brief', 'seed', 'status', 'lint', 'gates', 'tracks', 'links', 'hook', 'upgrade', 'migrate', 'changelog', 'merge-changelog'];
 
 const HELP_EN = `backslop — a file-based backlog with an archive, ADRs, and process skills
 
@@ -27,11 +27,14 @@ Commands:
                                                       prints the documentation touched by the task
   archive <N.k> --into <M> [--dry-run]                close a minor entry by batch M: move it to archive/<M>-<slug>/minor/ without a result.md of its own
   fold <N> [--dry-run]                                fold a closed task into an archive/LOG.md line: the directory leaves the tree,
-                                                      the body goes into the commit message draft (stdout), links onto the line anchor
+                                                       the body goes into the commit message draft (stdout), links onto the line anchor;
+                                                       enforce enabled completion rules only for a completed outcome
   fold [--older-than <date>] [--embed-missing] [--dry-run]
                                                       fold the accumulated archive: every task body must already be in history,
                                                       and its journal line names the revision; --embed-missing carries a body
-                                                      that is not in history into the commit message draft
+                                                       that is not in history into the commit message draft
+  readiness <N> [--json]                               inspect recorded criteria, responses, gaps and rules without writes or running checks;
+                                                       exit 0 recorded support, 1 issues or refusal, 2 unknown or not applicable
   show <N>                                            print the body of a folded task (stdout) from the revision its journal
                                                       line names; header on stderr
   adr <slug> [--title "…"]                            create the next numbered ADR

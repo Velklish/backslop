@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Completion readiness and opt-in rules** — `readiness N [--json]` reports recorded support, missing information and gaps without running checks or writing files. `completionRules` can refuse a single completed `fold N` before any write; bulk folds and rejected or merged outcomes are exempt. Readiness and single fold read project-local records only; evidence and gaps do not supply a closing outcome.
+
 - **Batch integration after a conflict** — check which task commits remain after a conflicting cherry-pick, account for each expected SHA, and still compare the complete accepted diff.
 
 - **Task outcome criteria** — task and result templates connect stable local criterion references to supported, unmet or unverified outcomes and expose unresolved gaps; external task statements remain local. Legacy records remain readable without migration or new completion enforcement.

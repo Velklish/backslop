@@ -1,6 +1,39 @@
 // The Russian text of the CLI for `lang: ru` projects. Each message is keyed by its English
 // source text in lib/; `{name}` takes the param of that name (lib/i18n.js).
 export const messages = {
+  '{config}: completionRules must be an array of distinct rule names: {rules}; use [] for no rules':
+    '{config}: completionRules должен быть массивом неповторяющихся имён правил: {rules}; [] не включает ни одного правила',
+  '{id} — {title}: support and no known gaps recorded; not independently verified':
+    '{id} — {title}: записаны подтверждения и отсутствие известных проблем; независимой проверки не было',
+  '{id} — {title}: completion rules do not apply to this outcome': '{id} — {title}: правила выполнения не применяются к этому исходу',
+  '{id} — {title}: completion issues found in the record': '{id} — {title}: в записи есть проблемы с выполнением',
+  '{id} — {title}: completion information is missing or unverified': '{id} — {title}: сведения о выполнении отсутствуют или не проверены',
+  '{id} — {title}: fold refused by completion rule(s) {rules}. Correct the criteria in task.md or their responses in result.md; see {cli} readiness {id} for details':
+    '{id} — {title}: fold отказал по правилам выполнения {rules}. Исправьте критерии в task.md или ответы в result.md; подробности: {cli} readiness {id}',
+  'readiness needs one task number: readiness N [--json]': 'для readiness нужен один номер задачи: readiness N [--json]',
+  '{id} has no result of its own: inspect readiness for batch {into}': '{id} не имеет своего результата: проверьте готовность пачки {into}',
+  '{id} is already folded; readiness reads only files in the tree. Use {cli} show {id} to read its archived record':
+    '{id} уже свёрнута; readiness читает только файлы в дереве. Архивная запись доступна через {cli} show {id}',
+  '{rel}: completion records must resolve inside the project': '{rel}: путь к записи о выполнении должен вести внутрь проекта',
+  '{rel}: expected a regular completion record file': '{rel}: для записи о выполнении нужен обычный файл',
+  '{rel}: could not read or resolve the completion record ({code})': '{rel}: не удалось прочитать запись о выполнении или разрешить её путь ({code})',
+  'Recorded gaps:': 'Записанные нерешённые вопросы:',
+  'No known gaps claimed.': 'В записи указано, что нерешённых вопросов нет.',
+  '{id} (enabled): {state}': '{id} (включено): {state}',
+  '{id} (disabled): {state}': '{id} (выключено): {state}',
+  'condition recorded': 'условие подтверждено записью',
+  'condition not met': 'условие не выполнено',
+  'condition not established': 'выполнение условия не установлено',
+  'not applicable': 'не применимо',
+  'section missing or empty': 'раздел отсутствует или пуст',
+  'duplicate section': 'раздел повторяется',
+  'malformed record': 'неверный формат записи',
+  'duplicate record for {id}': 'запись для {id} повторяется',
+  'response {id} has no unique valid task criterion': 'для ответа {id} нет единственного корректного критерия задачи',
+  'missing or invalid response for {id}': 'ответ для {id} отсутствует или некорректен',
+  'NO_KNOWN_GAPS must be the only content and stand on its own line': 'NO_KNOWN_GAPS должен стоять на отдельной строке без другого содержимого раздела',
+  'result still contains a [TODO] stub': 'в результате осталась заглушка [TODO]',
+  'no explicit outcome recorded': 'явный исход не записан',
   // lib/adapters.js
   'adapter path escapes the project root: {file}': 'adapter path выходит за корень проекта: {file}',
   'adapter path contains a symlink: {link}': 'adapter path содержит symlink: {link}',
@@ -676,6 +709,8 @@ export const fieldNames = {
 };
 
 export const sectionNames = {
+  criteria: 'Критерии результата',
+  gaps: 'Нерешённые вопросы',
   deferred: 'Отложено',
   work: 'Что сделать',
   outOfScope: 'Не входит',
@@ -703,11 +738,14 @@ export const help = (version) => `backslop — бэклог для слопа: �
                                                       печатает доки, которых коснулся ход задачи
   archive <N.k> --into <M> [--dry-run]                закрыть minor-запись пачкой M: переезд в archive/<M>-<slug>/minor/ без своего result.md
   fold <N> [--dry-run]                                свернуть закрытую задачу в строку archive/LOG.md: каталог уходит из дерева,
-                                                      тело — в заготовку сообщения коммита (stdout), ссылки — на якорь строки
+                                                       тело — в заготовку сообщения коммита (stdout), ссылки — на якорь строки;
+                                                       включённые правила проверяются только при исходе «выполнено»
   fold [--older-than <дата>] [--embed-missing] [--dry-run]
                                                       свернуть накопленный архив: тело каждой задачи обязано лежать в истории,
                                                       строка журнала называет его ревизию; --embed-missing уносит тело,
-                                                      которого в истории нет, в заготовку сообщения коммита
+                                                       которого в истории нет, в заготовку сообщения коммита
+  readiness <N> [--json]                               показать записанные критерии, ответы, нерешённые вопросы и правила без записи и запуска проверок;
+                                                       код 0 — подтверждения записаны, 1 — проблемы или отказ, 2 — неизвестно или неприменимо
   show <N>                                            напечатать тело свёрнутой задачи (stdout) из ревизии, которую называет
                                                       её строка журнала; шапка — в stderr
   adr <slug> [--title "…"]                            завести ADR со следующим номером

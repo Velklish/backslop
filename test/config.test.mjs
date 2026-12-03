@@ -147,6 +147,7 @@ test('config: a non-string prefix is refused by every command, without a stack',
     assert.throws(() => loadConfig(root), /prefix “\["BS"\]” — expected 2–6 uppercase/);
     for (const args of [
       ['init'], ['new', 'x'], ['mv', '1', 'queue'], ['archive', '1'], ['fold', '1'], ['fold'], ['show', '1'],
+      ['readiness', '1'],
       ['adr', 'x'], ['brief', '1'], ['seed', '--scan'], ['status'], ['lint'], ['gates'], ['tracks'],
       ['upgrade', '--dry-run'], ['migrate', '--dry-run'], ['links', '--external'],
     ]) {

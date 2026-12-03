@@ -91,6 +91,8 @@ The workflow separates implementation from acceptance:
 2. **Implement and verify.** Update the code and documentation, run the configured gates, and commit the work on its branch.
 3. **Review and close.** The approver reviews the changes, runs `archive N`, records the outcome and checks in `result.md`, and runs `fold N`. The fold draft becomes the acceptance commit message, preserving the full record in Git. The approver then reviews any remaining triage entries.
 
+Before folding, use `readiness N` to inspect recorded support and gaps without running checks. Gaps are reported by default; only explicitly enabled [`completionRules`](docs/reference/01-layout.md#completion-rules) can add a refusal to a single completed fold. Recorded support is not independent verification.
+
 One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. Follow the [acceptance recipe](docs/reference/02-cli.md#fold) when folding: the draft and commit order are what preserve the task body, and attachments require an extra commit. Use `show N` to read a folded task later.
 
 Task cards can state observable outcome criteria with stable local references such as `C1`. The result responds to each with a supported claim and evidence, an unmet outcome or an unverified outcome and explanation, and records unresolved gaps and their effect. Missing information is unknown, not success. External tasks retain their complete source statement and identifier or link in the card. Existing records remain readable without migration; see the [format](docs/reference/01-layout.md#task-file).
@@ -138,6 +140,7 @@ Run these after your project's configured `<cli>`:
 | `lint` | Check the tracker and documentation |
 | `gates` | Run the project's configured verification commands |
 | `archive N`, `fold N`, `show N` | Close, compact, and retrieve task records |
+| `readiness N [--json]` | Inspect recorded completion criteria, responses, gaps and rules without writes |
 
 A new project's `gates` list contains only backslop's `lint`. Add your build, tests, and other checks to `backslop.json`; backslop does not discover and enable them automatically. The seed skill can help identify suitable commands.
 

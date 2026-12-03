@@ -25,7 +25,7 @@ The page names code by file and by identifier, not by line: find a line with `gr
 
 ## Modules
 
-`lib/` has 38 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
+`lib/` has 42 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
 
 ### Command modules
 
@@ -36,6 +36,7 @@ The page names code by file and by identifier, not by line: find a line with `gr
 | `lib/mv.js` | `mv`: a status change with `git mv`, the status fields, queue placement, `--restore` | `run` |
 | `lib/archive.js` | `archive N` and `archive N.k --into M`: the move into the archive, the `result.md` draft, links fixed both ways | `run` |
 | `lib/fold.js` | `fold`: an archived task directory becomes one line of `LOG.md`; the body stays in git | `run` |
+| `lib/readiness.js` | `readiness`: read an unfolded task and result, report the record in text or JSON | `run` |
 | `lib/show.js` | `show N`: the body of a folded task, read from git | `run` |
 | `lib/adr.js` | `adr`: the next numbered ADR from a template | `run` |
 | `lib/brief.js` | `brief`: the worker brief, printed on stdout from disk data and the flags the orchestrator passes | `run` |
@@ -68,6 +69,9 @@ What command modules share lives in shared modules: the ADR scan in `lib/adr-sca
 | File | Responsibility | Key exports |
 |---|---|---|
 | `lib/config.js` | find, load and validate `backslop.json`; the layout paths; the managed-block markers; the `cli` spelling and its pin | `loadProject`, `loadConfig`, `validateConfig`, `saveConfig`, `layout`, `findRoot`, `projectHintsOrNull`, `CONFIG_FILE`, `STATUSES`, `LANGS`, `BLOCK_MARKERS`, `parseCli`, `pinRe`, `SOURCE` |
+| `lib/completion.js` | Parse bilingual criteria, responses and gaps and assess the built-in rules; shared by `readiness` and single completed `fold` | `assessCompletion`, `completionSummary`, `completionDetails` |
+| `lib/completion-input.js` | Common path containment and record reads for `readiness` and single `fold` | `checkCompletionLayout`, `readCompletionRecord`, `resolveCompletionPath` |
+| `lib/outcome-markdown.js` | Structured outcome headings and boundaries, shared by readiness and journal outcome extraction | `outcomeSectionHeading`, `outcomeLines`, `outcomeSectionBoundaries` |
 | `lib/tasks.js` | the task model: a scan of the status directories and the archive, names and headers, the field and section names, queue order and placement, `createTask` | `scanTasks`, `findTask`, `getField`, `setField`, `sectionBody`, `queueOrder`, `placeInQueue`, `relocateTask`, `createTask`, `COST_LEVELS`, `SLUG_RE` |
 | `lib/templates.js` | strict `{{key}}` rendering, the `TEMPLATE_KEYS` registry, the ru/en parity check, the probe slots, the tool-repository sign | `renderTemplate`, `renderProjectTemplate`, `templateRel`, `templateParity`, `templateSlots`, `probeSlots`, `isToolRepo`, `isOwnRoles`, `TEMPLATES_DIR` |
 | `lib/i18n.js` | the message lookup by English key, and the Russian localization `templates/i18n/ru.mjs` as `RU`: its messages, help text and parser words | `msg`, `RU` |
@@ -78,7 +82,7 @@ What command modules share lives in shared modules: the ADR scan in `lib/adr-sca
 | `lib/lock.js` | the numbering lock: a lock file in the git common directory around the allocation of a number, the wait, the refusal and the takeover of a stale lock | `withNumberingLock`, `takeNumberingLock`, `lockIo`, `LOCK_FILE`, `LOCK_WAIT_MS`, `LOCK_STALE_MS` |
 | `lib/log.js` | the line format of `LOG.md`: parse, format, anchors, reading, appending and the header redraw | `parseLogLine`, `formatLogLine`, `logFile`, `readLogText`, `appendLogLines`, `logAnchor`, `brokenLogLines`, `redrawLogHeader` |
 | `lib/ids.js` | task ids `<prefix>-N[.k]`: parsing, formatting, the slug and file-stem patterns, the commit subject pattern. Imports only `util` | `formatId`, `matchId`, `SLUG_SRC`, `taskStemSrc`, `taskSubjectRe` |
-| `lib/text.js` | lines and line endings of a text file. A leaf module | `eolOf`, `splitLines` |
+| `lib/text.js` | lines, line endings and fence blanking. A leaf module | `eolOf`, `splitLines`, `blankContainedFences` |
 | `lib/frontmatter.js` | a YAML frontmatter field of a skill file | `FRONTMATTER`, `frontmatterField` |
 | `lib/changelog-format.js` | the structure of `CHANGELOG.md` shared by `changelog`, `merge-changelog`, `lint` and `scripts/release.mjs` | `entryTitle`, `sectionVersion`, `firstSection`, `splitSections`, `unreleasedIndex`, `taggedVersions` |
 | `lib/adapters.js` | the harness outputs of the selected adapters: render, remove, and the Claude stub | `renderAdapters`, `cleanupAdapters`, `checkAdapterRoots`, `ownedAdapterFiles`, `generatedAdapterFiles`, `ensureClaudeStub`, `CLAUDE_STUB` |

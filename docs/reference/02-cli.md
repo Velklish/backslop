@@ -12,14 +12,14 @@ The entry point is [bin/backslop.js](../../bin/backslop.js): the first argument 
 
 **Flag parsing** is strict:
 
-- A command takes at most its number of positional arguments: none for `status`, `gates`, `tracks`, `links`, `seed`, `changelog`, `merge-changelog`, `upgrade`, `init`, `migrate` and `lint`; one for `new`, `adr`, `show`, `archive`, `fold` and `hook`; any number for `mv` and `brief`. An extra argument is a refusal naming the first extra one: `new ee --title My Title` refuses on `Title` — quote a value with spaces. `fold` has its own refusal, because the bulk fold is the same command without a number. `--` does not lift the limit.
+- A command takes at most its number of positional arguments: none for `status`, `gates`, `tracks`, `links`, `seed`, `changelog`, `merge-changelog`, `upgrade`, `init`, `migrate` and `lint`; one for `new`, `adr`, `show`, `archive`, `fold`, `readiness` and `hook`; any number for `mv` and `brief`. An extra argument is a refusal naming the first extra one: `new ee --title My Title` refuses on `Title` — quote a value with spaces. `fold` has its own refusal, because the bulk fold is the same command without a number. `--` does not lift the limit.
 - A string flag value that starts with a dash is accepted after a space too (`--title "--strategy …"`): the pair is joined into `--title=…` unless the value equals a flag name of this command. `--title --queue` is a refusal that suggests the form `--title=…`; the form with `=` is safe for any value. The help text states this rule.
 - `-h`/`--help` is a flag of every command: help with exit code 0, inside a project or outside. In the place of a string flag's value (`--title -h`, `--evidence --help`) it is the value, not a help request. An unknown flag and an extra argument beat help: `new --bogus --help` is the refusal `unknown option “--bogus”` with exit code 1.
 - A refusal to parse argv names the flag.
 
 **Config.** Every command that loads the config refuses a `backslop.json` that breaks a rule of the [01-layout config table](01-layout.md#backslopjson) — an invalid `agents.stepOverrides` value included — and `init` refuses it before writing the block. The probe step and the step overrides of the managed block are described in that table.
 
-**Task numbers.** A command that resolves a task by its number — `mv`, `archive` (and its `--into` batch), `fold`, `show`, `brief`, `new --parent` — refuses when two files carry that number, naming both paths.
+**Task numbers.** A command that resolves a task by its number — `mv`, `archive` (and its `--into` batch), `fold`, `readiness`, `show`, `brief`, `new --parent` — refuses when two files carry that number, naming both paths.
 
 **Dates** that commands write (Created, Taken, Deferred, Closed) are the machine's calendar date in its own time zone, not UTC.
 
@@ -37,6 +37,7 @@ The entry point is [bin/backslop.js](../../bin/backslop.js): the first argument 
 | `archive <N> [--dry-run] [--range <base>..HEAD]` \| `archive <N.k> --into <M> [--dry-run]` | archive a task, or close a minor entry into a batch |
 | `fold <N> [--dry-run]` | fold one archived task into a journal line |
 | `fold [--older-than <date>] [--embed-missing] [--dry-run]` | fold the accumulated archive |
+| `readiness <N> [--json]` | inspect recorded criteria, responses, gaps and rules without writes |
 | `show <N>` | print the body of a folded task |
 | `adr <slug> [--title "…"]` | create the next ADR |
 | `brief <N…> [--track "…"] [--neighbour "path=track"] [--entry "…"] [--autonomy "…"] [--handover "…"] [--measurements] [--require-complete]` | print a worker brief |
@@ -182,6 +183,9 @@ Behaviour of `fold <N>`:
 
 - The task directory leaves the tree, and `task.md` and `result.md` go whole into the draft of the commit message. Every body line goes into the draft behind a `> ` mark, an empty line as a bare `>`: git's message cleanup (`commit.cleanup=strip`, editing the message in an editor, `--amend`) strips lines starting with `#`, and with them the headings of the task and the result; `show` removes the mark.
 - The closing date and the outcome come from `result.md` as [01 § Archive](01-layout.md#archive) describes. The commit field stays `—` while the body is not in history; `show N` then finds the commit by the body section in its message, or else by the subject.
+- Only a single `fold N` with an explicitly completed outcome checks enabled completion rules, including in `--dry-run`; refusal leaves the working tree and index unchanged and writes no draft.
+- When the records have issues or leave information unknown but no enabled rule refuses, the single completed fold reports them on stderr and continues with the existing checks. `archive`, rejected and merged outcomes, and every bulk mode do not apply completion rules. Run [`readiness N`](#readiness) before folding to inspect the record and correct the task or result.
+- Single fold and readiness check that the task and result paths, including their ancestors, resolve inside the project before reading them. In-project aliases are allowed. A path refusal writes no report or draft on stdout and does not change the tree or index.
 - An attachment is any file of the directory other than `task.md`, `result.md` and batch entries in `minor/`, at any depth. A file git ignores (`.gitignore`, `info/exclude`, `core.excludesFile` — `.DS_Store`, for example) is not an attachment unless git ignores the task directory itself (`git check-ignore -q --no-index -- <dir>/`): in a directory ignored whole, and outside a repository, every file counts. Attachments do not go into the draft, so `fold N` refuses while any attachment is not in `HEAD` as it is on disk: an unsaved attachment is never deleted.
 - Incoming links move to the line's anchor — together with the old anchor, because the `#context` of a vanished file means nothing on a journal line. Rewritten are links to the directory itself, `task.md`, `result.md` and batch entries, root ones included (`/docs/archive/…` resolves from the repository root, by the [link rule](03-lint.md#link-rule), and stays a root link), and links to the directory with a trailing slash. The forms are the local forms gate 1 reads: inline links and images, both badge destinations, HTML `<a href>` and reference declarations, including in a blockquote or a list item. A `%`-encoded link moves too and stays encoded; a link with a broken `%` escape is never decoded and never rewritten.
 - A batch entry leaves with its batch and gets a line of its own with the outcome `batch M`; entries go in numeric order (`1.2` before `1.10`). Anything but a file in `minor/` — a directory, a broken link — `fold` does not read; `lint` gate 5 names it. A journal with CRLF stays CRLF: appended lines take the file's line ending.
@@ -232,6 +236,18 @@ Refusals of the bulk `fold`:
 - A file of the directory differs from its version in the revision — the refusal names the file, names an index flag only when `git ls-files -v` shows one, and under `core.autocrlf` names the cure `git add --renormalize <dir>`; a file `git hash-object` cannot read — the refusal names git's cause.
 - With `--embed-missing`, an attachment of a directory with no body in history is not in `HEAD` — the refusal names the files.
 - Any other preparation refusal of any selected task — they are all computed before the first write; a `git rm` refusal.
+
+### readiness
+
+`readiness <N> [--json]` reads a task in the backlog or an unfolded archive directory and its `result.md` if present, with the same project-local path boundary as single fold. Its human report names each criterion and its state, including unanswered criteria. It also reports gaps and each built-in rule's state and whether it is enabled. It makes no writes and runs no gates or link, history or attachment checks. It does not interpret prose or validate the truth of a claim or the contents of an evidence reference. A supported record is not an approval to fold.
+
+| Exit | Report |
+|---|---|
+| 0 | All criteria have valid `SUPPORTED` responses, the outcome is explicitly completed, no result stub remains and `NO_KNOWN_GAPS` is recorded. This is recorded support only. |
+| 1 | The record has an `UNMET` response, declared gaps, malformed or ambiguous records, or a result stub; or there is a command refusal (no report). |
+| 2 | Without the issues above, criteria, responses, gaps or an explicit outcome are missing, or a response is `UNVERIFIED`. Also returned for rejected and merged outcomes, where completion rules do not apply, even if the criteria or gaps have issues. |
+
+The human report is on stdout; [`--json`](05-orchestrator-contract.md#readiness---json) uses the same exits and writes one report there. Bad arguments, invalid config, unreadable records and unknown or duplicate task numbers are refusals. Folded records are only available through `show`; an entry closed by a batch has no result of its own, so inspect its batch.
 
 ### show
 

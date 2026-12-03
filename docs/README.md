@@ -30,6 +30,7 @@ The canonical project documentation. For current work, use `node bin/backslop.js
 | [adr/adr-056-adr-placeholder-gate.md](adr/adr-056-adr-placeholder-gate.md) | A placeholder left in an ADR fails lint | Accepted |
 | [adr/adr-057-markdown-heading-anchors.md](adr/adr-057-markdown-heading-anchors.md) | Markdown heading anchors use a precise local contract | Accepted |
 | [adr/adr-058-task-outcome-criteria.md](adr/adr-058-task-outcome-criteria.md) | Local outcome criteria, responses and unresolved gaps | Accepted |
+| [adr/adr-059-project-completion-rules.md](adr/adr-059-project-completion-rules.md) | Read-only readiness and opt-in enforcement for a single completed fold | Accepted |
 
 ## Cross-cutting principles
 
@@ -47,6 +48,12 @@ Each block quotes a statement from project documentation, including current beha
 
 <details>
 <summary>Quoted statements</summary>
+
+<!-- quote:reference/02-cli.md -->
+```text
+- Only a single `fold N` with an explicitly completed outcome checks enabled completion rules, including in `--dry-run`; refusal leaves the working tree and index unchanged and writes no draft.
+```
+<!-- /quote -->
 
 <!-- quote:PRODUCT.md -->
 ```text
@@ -98,7 +105,7 @@ For local or global installations, update the installed package first and config
 
 <!-- quote:reference/README.md -->
 ```text
-| [05. Orchestrator contract](05-orchestrator-contract.md) | what an orchestrator or a script may rely on: output channels, exit codes, the JSON of `status`, `gates`, `tracks`, `links --external` and `seed --scan`, the brief, the commands that change files, and what is stable |
+| [05. Orchestrator contract](05-orchestrator-contract.md) | what an orchestrator or a script may rely on: output channels, exit codes, the JSON of `status`, `readiness`, `gates`, `tracks`, `links --external` and `seed --scan`, the brief, the commands that change files, and what is stable |
 ```
 <!-- /quote -->
 
@@ -128,7 +135,7 @@ For local or global installations, update the installed package first and config
 
 <!-- quote:reference/05-orchestrator-contract.md -->
 ```text
-The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The twelve fields, in the order the tool writes them:
+The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fields, in the order the tool writes them:
 ```
 <!-- /quote -->
 
@@ -170,7 +177,7 @@ The single owner of the field semantics is the [01 config table](01-layout.md#ba
 
 <!-- quote:reference/06-module-map.md -->
 ```text
-`lib/` has 38 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
+`lib/` has 42 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
 ```
 <!-- /quote -->
 

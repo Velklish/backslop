@@ -37,6 +37,7 @@ What an orchestrator, a skill or a script may rely on when it drives backslop: h
 | 1 | a refusal: an unknown command or flag, an extra argument, a missing or malformed `backslop.json`, a bad slug, an unknown task number, a move into the current status, a minor move without evidence, a `fold` of a folded task or of a result with a placeholder, a `brief` of a folded or unknown task, `tracks` without git, `seed` without a mode, any `gates` refusal | empty |
 | 1 | a dead external link: `links --external` found an address answered with 404, 410 or another status outside the other two classes | the rows and the summary line, or the JSON result with `--json` |
 | 2 | `links --external` found unverified addresses and no dead one | the rows and the summary line, or the JSON result with `--json` |
+| 0, 1, 2 | `readiness`: recorded support, issues, or unknown/not applicable, respectively | the human report or one JSON document; a refusal is exit 1 with empty stdout |
 | 1 | a red result: a gate is not green | the JSON result with `gates --json`; in text mode the gates' own output, the green gate lines and the tree line, while the red gate lines and the summary are on stderr |
 | 1 | `lint` found errors | the gate 15 skip notes, if any, and the gate 1 counts line; the errors and the summary are on stderr |
 | 1 | `merge-changelog` left a conflict mark | the merged file, or empty with `--out` (the file is written) |
@@ -44,7 +45,7 @@ What an orchestrator, a skill or a script may rely on when it drives backslop: h
 
 **Telling the outcomes apart.** For a `--json` mode:
 
-- exit 1 with JSON on stdout is a **result**: the command ran, and the result is red (`gates --json`, a gate that is not green; `links --external --json`, a dead address); exit 2 with JSON on stdout is a result too (`links --external --json`, unverified addresses only);
+- exit 1 with JSON on stdout is a **result**: the command ran and found issues (`gates --json`, `links --external --json`, `readiness --json`); exit 2 with JSON on stdout is a result too (`links --external --json`, `readiness --json`);
 - exit 1 with empty stdout is a **refusal**: the command did nothing, and stderr says why;
 - a crash is also exit 1 with empty stdout; its stderr carries a stack trace instead of a `✖` line, so a caller that reads only the exit code and stdout treats it as "no result", like a refusal.
 
@@ -116,6 +117,22 @@ A real run on a project with a task in every status and one folded task, each li
 - `cost` is the Cost field as written (`minor`, `major (hypothesis)`); on a card outside `minor/` it is a level written by `new --parent N --cost critical|major`, and `null` for a card with no Cost field or a dash; `area` is the Scope field as written, a markdown link included.
 - `archive` is the number of closed tasks: archive directories plus `LOG.md` journal lines, without minor entries closed into a batch with `--into`.
 - Paths are from the project root, in posix form.
+
+## `readiness --json`
+
+`readiness N --json` reports the records currently on disk without writing files or the index. It does not run gates, resolve evidence references, or verify correctness. Output is language-neutral except the author's text.
+
+| Key | Meaning |
+|---|---|
+| `id`, `title` | Task number as stored and title (slug if no title is available). |
+| `outcome` | `completed`, `rejected`, `merged into <id>`, or `null` when no explicit outcome is recorded outside the structured criteria and gaps. |
+| `status` | `supported` (exit 0), `issues` (exit 1), `unknown` or `not-applicable` (exit 2). See [readiness exits](02-cli.md#readiness). |
+| `criteria` | In task order, unique valid definitions as `{ id, text, state, explanation }`. `state` is `SUPPORTED`, `UNMET`, `UNVERIFIED`, or `UNKNOWN` with `null` explanation if there is no unique valid matching response. |
+| `gaps` | `{ state, entries }`: `recorded` for visible gap text, `none-claimed` for the sole `NO_KNOWN_GAPS` marker, `unknown` for absence or blank, `invalid` for duplicate sections or a marker mixed with other content or not on its own exact line. `entries` contains nonblank, trimmed content lines where available, not the sole valid marker. |
+| `issues` | Array of `{ file, section, code, line, id }`. `file` is `task` or `result`; `section` is `criteria`, `gaps` or `null`; `line` is a one-based Markdown line or `null`; `id` is the criterion reference or `null`. Codes: `missing-section`, `duplicate-section`, `malformed-record`, `duplicate-record`, `unmatched-response`, `missing-response`, `invalid-gap-marker`, `result-stub`, `missing-outcome`. |
+| `rules` | Built-in rules as `{ id, enabled, state }`; IDs are the config names, `enabled` is boolean, and `state` is `met`, `unmet`, `unknown` or `not-applicable`. For rejected and merged outcomes both rules are `not-applicable`. Disabled rules are reported but do not block. |
+
+Exit 1 with empty stdout is a refusal, not an `issues` report. The overall status is not a prediction of `fold`'s exit: enabled rules, the requested outcome, and separate fold safeguards determine that exit.
 
 ## `gates --json`
 
@@ -361,6 +378,7 @@ These are the commands an orchestrator uses to change the tracker. The behaviour
 - After all moves, link rewrites and queue renumbering finish, `mv` stages every tracked card moved by this call at its literal new path, including its final status fields and links. Edits to files not moved by this call and queue reordering without a move stay unstaged; an untracked card is not added to the index.
 - **`archive N`** moves a task into `archive/<id>-<slug>/task.md` with a `result.md` blank and prints the documentation files the task's work touched: files under `<docs>/` outside `backlog/` and `archive/`, and `CHANGELOG.md`, changed by commits whose subject starts with `<prefix>-N:`, plus the commits of `--range`. **`archive N.k --into M`** closes a minor entry into the closed batch M.
 - **`fold N`** folds one archived task into a `LOG.md` line and prints the commit message draft on stdout; **`fold`** without a number folds every archived directory, and with nothing to fold it exits 0 with empty stdout. Bulk `--dry-run` keeps the draft on stdout and previews the journal lines and changed Markdown lines on stderr without changing the tree or index.
+- **Completion rules** can refuse only a single `fold N` (also in `--dry-run`) that would record a completed outcome. Rules are opt-in. The refusal is exit 1, with no draft and no working tree or index change. `archive` and bulk `fold` do not enforce them; existing structural and Git guards remain independent.
 - **`show N`** prints the body of a folded task on stdout, and a header "number · date · outcome · revision" on stderr.
 
 **Refusals come before the first write.** In these commands every check that can be made before a write — numbers, statuses, evidence, destination paths, attachments, git state — runs before the first move or write, for every task of the call, so a refusal leaves the files as they were. A file-system failure in the middle of a batch is not undone: the check is atomic, the move is not.
@@ -385,7 +403,7 @@ After a conflict in a cherry-pick sequence, check the Git sequencer state and ac
 
 ## `backslop.json`
 
-The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The twelve fields, in the order the tool writes them:
+The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fields, in the order the tool writes them:
 
 | Field | For an orchestrator |
 |---|---|
@@ -393,6 +411,7 @@ The single owner of the field semantics is the [01 config table](01-layout.md#ba
 | `docs` | the documentation directory; status directories live under `<docs>/backlog/` |
 | `cli` | how to call the tool, with its version pin |
 | `gates` | the gate commands; an entry is a command string or `{ "command": "…", "when": ["<glob>", …] }` |
+| `completionRules` | optional array of explicitly enabled [built-in completion rules](01-layout.md#completion-rules); absent or `[]` does not enforce any |
 | `probe` | the mutation-probe command, or absent |
 | `writer` | extra scope of the `backslop-writer` pass, or absent |
 | `version` | the layout stamp, `X.Y.Z` |
@@ -414,6 +433,7 @@ Stable, within one tagged version and across versions until an ADR changes it:
 | Command | Stable |
 |---|---|
 | `status --json` | the keys of [`status --json`](#status---json), `null` for an empty `created`, `taken`, `area`, `cost` or `order`, the ordering of `queue` and `minor`, and the exit code |
+| `readiness [--json]` | the read-only behavior, report and refusal exits, and [JSON fields and values](#readiness---json) |
 | `gates --json`, `gates --dry-run --json` | the keys of [`gates --json`](#gates---json) and the exit code |
 | `tracks --json` | the keys of [`tracks --json`](#tracks---json) and the exit code |
 | `links --external --json` | the keys of [`links --external --json`](#links---external---json), the three classes and the exit codes 0, 1 and 2 |

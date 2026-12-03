@@ -10,6 +10,8 @@ For each task reference use one line in the form `- C1: STATE | evidence or reas
 
 Record unresolved criteria, checks not run, limitations, workarounds and remaining work, with their effect on the requested outcome; or write `NO_KNOWN_GAPS` on a line of its own. Missing gap information is unknown.
 
+Before folding, use `{{cli}} readiness {{id}}` to inspect this record. Only completion rules enabled in `backslop.json` can add a refusal to a single completed fold. The record is not independent proof.
+
 ## Outcome criteria
 
 ## Unresolved gaps
