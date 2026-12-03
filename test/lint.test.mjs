@@ -11,7 +11,7 @@ import { loadProject, parseCli } from '../lib/config.js';
 import { lintProject } from '../lib/lint.js';
 import { livePinFiles } from '../lib/mdwalk.js';
 import { rewriteProsePins } from '../lib/upgrade.js';
-import { ANY, FIELD, KILLED, REPO, SECTION, cleanup, cli, escapeRe, gitAll, killedRe, makeProject, put, read, resultTemplateParagraphs, ru, ruCard, ruExpand, ruOutcome, ruOutcomeWord, ruRe, ruResult, ruResultHeading, ruHeadRe, run, toolCli, toolCopy } from './helpers.mjs';
+import { ANY, BIN, FIELD, KILLED, REPO, SECTION, cleanup, cli, escapeRe, gitAll, killedRe, makeProject, put, read, resultTemplateParagraphs, ru, ruCard, ruExpand, ruOutcome, ruOutcomeWord, ruRe, ruResult, ruResultHeading, ruHeadRe, run, toolCli, toolCopy } from './helpers.mjs';
 import { TOOL_VERSION } from '../lib/version.js';
 import { msg } from '../lib/i18n.js';
 import { formatCost } from '../lib/tasks.js';
@@ -53,6 +53,39 @@ function seedGreen(root) {
 
 const problems = (root) => lintProject(loadProject(root)).errors.map((p) => `${p.file}: ${p.msg}`);
 const warnings = (root) => lintProject(loadProject(root)).warnings.map((p) => `${p.file}: ${p.msg}`);
+
+test('docs-only lint checks actual links, ADR data, the glossary and live quotes', (t) => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'backslop-docs-lint-'));
+  t.after(() => cleanup(root));
+  const setup = cli(root, ['init', '--workflow', 'docs-only', '--cli', `node "${BIN.replaceAll('\\', '/')}"`]);
+  assert.equal(setup.code, 0, setup.err);
+  const glossary = 'docs/GLOSSARY.md';
+  const adr = 'docs/adr/adr-001-process.md';
+  const reference = 'docs/reference/README.md';
+  put(root, 'docs/quoted.md', '<!-- quote:reference/README.md -->\n\n# Reference\n\n<!-- /quote -->\n');
+  assert.equal(cli(root, ['lint']).code, 0);
+  const checkRed = (re) => {
+    const r = cli(root, ['lint']);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.err, re);
+    assert.doesNotMatch(r.err, /backlog directory is missing|status directory is missing/);
+  };
+  const originalRef = read(root, reference);
+  put(root, reference, `${originalRef}\n[Missing](missing.md)\n`);
+  checkRed(/broken link missing\.md/);
+  put(root, reference, originalRef.replace('# Reference', '# Stale heading'));
+  checkRed(/quote no longer matches reference\/README\.md/);
+  put(root, reference, originalRef);
+  const originalAdr = read(root, adr);
+  put(root, adr, originalAdr.replace('**Status:** Accepted', '**Status:** Retired'));
+  checkRed(/holds a current decision, Proposed or Accepted/);
+  put(root, adr, originalAdr);
+  const originalGlossary = read(root, glossary);
+  unlinkSync(path.join(root, glossary));
+  checkRed(/GLOSSARY\.md: documentation file missing/);
+  put(root, glossary, originalGlossary);
+  assert.equal(cli(root, ['lint']).code, 0);
+});
 
 // An error line "<file>: <message>" in the Russian of a `lang: ru` project: as text, as a pattern
 // source, as a pattern.

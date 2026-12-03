@@ -75,6 +75,8 @@ Their decoded characters are removed by step 4. For example, `A &mdash; B` becom
 
 ## Documentation without the tracker
 
+For `workflow: docs-only`, `lint` checks that the index, glossary and reference index are files. It still checks local links, headings, ADR names/status/index entries, live quotes, CHANGELOG, live pins and the selected adapters and hooks. It also runs gate 15 below. It does not scan for task numbers, status fields, backlog layout, archive results, or closed-task journal entries as tracker checks. A file, directory or link at a reserved tracker path is a layout conflict, not a requirement to populate it. Lint does not check whether the glossary is complete or prose matches the code; see the [seed and writer walkthrough](02-cli.md#documentation-only-walkthrough).
+
 Gate 15 holds project documentation to stand on its own: a task record leaves the tree at `fold`, and the history behind it may be out of the reader's reach.
 
 - **The set.** Root `README*.md` (any letter case), every `.md` under `<docs>/` except `<docs>/backlog/` and `<docs>/archive/` — ADRs included — and, in `CHANGELOG.md`, the unreleased section only. The unreleased section is the first `## ` section whose title does not start with a version, and there is none when every section is versioned; the tags of the clone are not read, so a versioned top section is released whether or not its tag exists. Released sections are history and stay with gate 6.
@@ -96,9 +98,9 @@ Gate 8 reads the status of every `adr-NNN-<slug>.md` in both languages:
 
 These errors fail `lint` without a gate number:
 
-Adapter checks expect the skills of the [stored workflow](01-layout.md#workflow-selection); tracker mode does not require the recommended workflow skills. The fifteen numbered gates are unchanged.
+Adapter checks expect the skills of the [stored workflow](01-layout.md#workflow-selection), not the outputs of the other modes. The fifteen numbered gates are unchanged for both tracking modes.
 
-- **Tracker CLI compatibility.** An old or floating recognized release pin, or an identifiable old package behind `npx --no-install backslop`, is an error. `lint` does not execute opaque local commands.
+- **Workflow CLI compatibility.** In `tracker` and `docs-only`, an old or floating recognized release pin, or an identifiable old package behind `npx --no-install backslop`, is an error. `lint` does not execute opaque local commands.
 
 - **Adapter outputs** of every selected adapter: the output file is present, is a file, and is owned (carries the generated marker; a vendored skill's `LICENSE` stays verbatim and is owned through the marked `SOURCE.md` beside it, see [01 § Adapter ownership](01-layout.md#adapter-ownership)); its links pass the gate 1 rule — target, anchor and label — and do not point to a directory while their text names a task. A foreign file without the marker at an owned path is an error — `init` does not overwrite it; remove or rename the file and rerun `init`, or deselect the adapter. A directory at an owned path is an error, since `init` refuses on it. An output that is absent is an error too, unless git ignores that path in this working tree (see [Absent outputs and git](#absent-outputs-and-git)), or the output belongs to a vendored skill that `init` did not lay out because of a foreign `LICENSE` or `SOURCE.md` — the foreign file is the error then.
 - **Current harness check.** `lint --require-adapter <tool>` checks only the named configured adapter, including ignored absences and safe paths. Known ids are `claude`, `cursor` and `codex`; an unselected id checks no adapter, an unknown id is refused. Other adapter diagnostics are excluded from this invocation, while tracker and hook gates remain active. This selector takes precedence over `--require-adapters`; neither command writes files.

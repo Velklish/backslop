@@ -31,7 +31,7 @@ The canonical project documentation. For current work, use `node bin/backslop.js
 | [adr/adr-057-markdown-heading-anchors.md](adr/adr-057-markdown-heading-anchors.md) | Markdown heading anchors use a precise local contract | Accepted |
 | [adr/adr-058-task-outcome-criteria.md](adr/adr-058-task-outcome-criteria.md) | Local outcome criteria, responses and unresolved gaps | Accepted |
 | [adr/adr-059-project-completion-rules.md](adr/adr-059-project-completion-rules.md) | Read-only readiness and opt-in enforcement for a single completed fold | Accepted |
-| [adr/adr-060-workflow-selection.md](adr/adr-060-workflow-selection.md) | Recommended workflow by default, with an explicit tracker option | Accepted |
+| [adr/adr-060-workflow-selection.md](adr/adr-060-workflow-selection.md) | Recommended workflow by default; tracker and documentation available independently | Accepted |
 
 ## Cross-cutting principles
 
@@ -136,7 +136,7 @@ For local or global installations, update the installed package first and config
 
 <!-- quote:reference/05-orchestrator-contract.md -->
 ```text
-The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fields, in the order the tool writes them:
+The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fourteen fields, in the order the tool writes them:
 ```
 <!-- /quote -->
 
@@ -178,7 +178,7 @@ The single owner of the field semantics is the [01 config table](01-layout.md#ba
 
 <!-- quote:reference/06-module-map.md -->
 ```text
-`lib/` has 42 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
+`lib/` has 44 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
 ```
 <!-- /quote -->
 

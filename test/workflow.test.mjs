@@ -240,13 +240,13 @@ test('workflow validates exact choices and does not create partial config for a 
   assert.match(pass(root, 'help').out, /--workflow recommended\|tracker/);
   const r = cli(root, ['init', '--workflow', 'other']);
   assert.equal(r.code, 1);
-  assert.match(r.err, /--workflow.*expected recommended or tracker/);
+  assert.match(r.err, /--workflow.*expected recommended, tracker or docs-only/);
   assert.ok(!existsSync(path.join(root, 'backslop.json')));
   pass(root, 'init', '--cli', SELF_CLI);
   save(root, { ...config(root), workflow: null });
   const invalid = cli(root, ['lint']);
   assert.equal(invalid.code, 1);
-  assert.match(invalid.err, /workflow must be recommended or tracker/);
+  assert.match(invalid.err, /workflow must be recommended, tracker or docs-only/);
 });
 
 test('pre-release tracker init refuses the old default and explicit release pins before writes', (t) => {

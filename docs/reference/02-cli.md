@@ -59,7 +59,7 @@ The entry point is [bin/backslop.js](../../bin/backslop.js): the first argument 
 Behaviour:
 
 - Lays down the skeleton; the rules of a repeated run are in [01 § Re-run init](01-layout.md#re-run-init). Existing docs are untouched except for the three guides on an explicit workflow selection. In bare recommended mode, `init` keeps a foreign `ROLES.md` and warns. The process ADR is `adr-001-process.md`, or the next free number in a project with ADRs of its own.
-- `--workflow recommended|tracker` saves an explicit [workflow selection](01-layout.md#workflow-selection) and updates its managed instructions. Without the flag, `init` preserves the choice or defaults to `recommended` without storing a field. In `tracker` mode the tracker, gates, completion rules, hooks and documentation layout remain, without the recommended procedure.
+- `--workflow recommended|tracker|docs-only` saves an explicit [workflow selection](01-layout.md#workflow-selection) and updates its managed instructions. Without the flag, `init` preserves the choice or defaults to `recommended` without storing a field. In `tracker` mode the tracker, gates, completion rules, hooks and documentation layout remain, without the recommended procedure. `docs-only` omits tracking, and cannot be combined with another choice on the same invocation.
 - Startup restoration uses the configured `cli` with bare `init`, preserving selection and pins; the [startup contract](01-layout.md#agent-startup-after-clone) explains tracked entry points and blockers.
 - The block in `AGENTS.md` and in `.gitignore` is written with the file's own line endings (CRLF stays CRLF); a new file gets LF. Adapter outputs are always LF, even from a CRLF clone of the tool.
 - `--dir` and the configured `docs` are compared normalized: `docs/`, `./docs` and `docs` are one directory.
@@ -79,11 +79,16 @@ Refusals:
 
 - A `dir`/`prefix`/`cli` flag that differs from the existing config; an unknown `lang`, `tools`, `hooks` or `workflow` value; a project already initialized above; a stamp newer than the tool.
 - Tracker with a known incompatible CLI: inspect the [release and local CLI requirements](01-layout.md#workflow-selection). The refusal precedes all writes.
+- `docs-only` with a known incompatible CLI, an existing tracking installation, or a reserved tracker path (`backlog/`, `archive/`, `ROLES.md` under the documentation directory). Paths conflict even without `backslop.json`, and even if they are empty. No tracker records or guides are deleted or converted.
 - For an explicit workflow selection or a tracker init: an edited, foreign or linked guide, a symlink on an affected root file, or a foreign file at any currently shipped output path in a selected adapter. These refuse before any write.
 - On a first run with hooks selected and an explicit local `--cli`, or a repeated run with hooks selected and a local config `cli`, a missing `devDependencies.backslop` declaration, before the first write. Add or restore the declaration, or change the `cli`; `lint` does not check whether the local executable exists.
 - A bad prefix; a `--dir` path outside the project or with a `..` segment, by the rule of the `docs` field (`docs/../x` is refused, not shortened to `x`); a value any later run would refuse (an empty `--cli`). A flag refusal speaks the language of `--lang` or of the existing config, or English when the language is unknown; a `--cli`/`--dir` refusal by the block rule names the flag, not `backslop.json`.
 - `--tools` other than `none` in the tool's own repository (its `templates/` is the running tool's directory): self-host keeps `tools: []`, and a stand with an adapter is set up in a directory of its own.
 - Before the first write: a symlink on the root of a selected adapter or on the path of one of its outputs (unselected roots are not checked), a directory at an output path, a file on a component of that path, `CLAUDE.md` that is a directory or a dangling symlink with `claude` selected; `docs`, a skeleton directory under it, or a selected adapter root that is a file; `docs` or a skeleton directory under it that cannot be read (named with its error code, as the other commands name it); `AGENTS.md` or `.gitignore` that is a directory; `docs/README.md` that is not a file; `AGENTS.md` or a `.gitignore` that `init` rewrites not in UTF-8; a block marker on its own line twice, or without its pair; the hook file of a selected harness that is not valid JSON, whose top level or `hooks` is not an object, or whose start or stop value is not a list, or that has a symlink on its path.
+
+### Task-only commands
+
+In `docs-only`, `new`, `mv`, `archive`, `fold` (single and bulk), `readiness`, `show`, `brief`, `status`, `tracks`, and `seed --queue-reference` refuse with exit 1, a diagnostic on stderr and no stdout or changes. This includes JSON modes: an absent tracker is not an empty queue or an unknown task outcome. For inventory use `seed --scan`, whose output is unchanged. `adr`, `lint`, `gates`, `links --external`, `hook`, `init`, `migrate` and `upgrade` remain available.
 
 ### new
 
@@ -306,6 +311,18 @@ Output: the text listing, or `--scan --json`: [05 § `seed --scan --json`](05-or
 
 Refusals: no mode named, or both; `--json` with `--queue-reference`; no `reference/README.md`; a git failure while finding the repository root, in `git worktree list` for `--scan`, and while scanning foreign numbers, as for `new`. Tasks filed before a refusal stay, and a repeat skips them.
 
+#### Documentation-only walkthrough
+
+For a fresh project that has `src/search/index.js`, use the exact configured CLI for the steps below. `seed --scan` inventories candidates, and an adapter supplies instructions rather than executing the reading pass for you.
+
+1. Initialize with `--workflow docs-only` and optionally `--tools codex` (or `claude` or `cursor`). Run `<cli> seed --scan`. The presence of `src/search/` is evidence for a candidate, not confirmation of what it does. Read the entry point, tests and existing docs before describing its behaviour.
+2. If the source really exports `findByTitle`, describe that entry point in `docs/reference/search.md`, cite its definition and add an index link after the page exists. Add *title query* to the glossary with the source that defines it. For an owner-confirmed decision, run `<cli> adr title-search`, fill in the context, decision and consequences, and add its link and status to `docs/README.md`. If rationale cannot be established, leave it out and report the question.
+3. Run `<cli> lint`. A green run means the link and ADR structure passed, not that the reference claims are right. For a writer audit, compare the entry with code separately. For example, if the reference says substring search and the implementation compares exact strings, report: “`docs/reference/search.md`, title-query description — Blocking: says substring matching; `src/search/index.js` compares exact strings. Correct the statement and add a reference example checked against the exact-match test.” If an external check was unavailable, say so separately as unverified. Report commands and exits, including checks not run. Return the report in the reply or at a path agreed with the owner, not in a task.
+
+Do not run `seed --queue-reference` in this walkthrough. With tracking enabled the seed skill still queues missing reference sections; with the recommended workflow the writer audit still files findings under its task. Without any adapter you can follow the same walkthrough manually.
+
+The docs-only writer applies the same local style rules and audit criteria as the recommended writer. Its report requires a regression check for each audit finding: name a test, lint rule, or live quote that fails on the old text, and where the fix will add it. For the title-search example, the check could be a live quote in a separate checked document that expects the reference to say `findByTitle` compares exact strings. Record outstanding checks as unresolved, not as passed.
+
 ### status
 
 - Behaviour: a summary by directory; the `Minor` section goes by Scope — that is how batches are cut — with an empty Scope last. A status directory or an archive task directory that is a symlink leading out of the project is skipped, and the command prints a warning naming it ([01 § Symlinks and traversal](01-layout.md#symlinks-and-traversal)).
@@ -421,6 +438,7 @@ Behaviour:
 - `--pin-only` cuts the tail: it changes only the config (the pin and the `gates` and `probe` commands) and does not rewrite prose. After a manual `migrate` and `init`, the next full `upgrade` checks the live files and moves their pins even on the same latest tag. The trial of the new version runs with `--pin-only` too.
 - Everything that depends on the format is done by the new version, so `upgrade` can run from an old one. The new version's commands run through the shell from the `cli` string as is — the same trust in `backslop.json` as `gates`.
 - The new version's `migrate` and `init` use the stored workflow, falling back to recommended if it is absent. `upgrade` never switches modes, and the same after-pin recovery applies if either command refuses on an ownership conflict.
+- A `docs-only` layout conflict or a release target that lacks the selected workflow refuses before changing the pin, including with `--pin-only` or `--dry-run`.
 - The steps (`version`, `migrate`, `init`, `changelog`) run through the shell with the `gates` runner and its 10-minute ceiling: a step passes only with code 0 and no launch error, so the ceiling stops `upgrade` even when the shell survived SIGTERM and exited 0.
 
 Output: the plan (`--dry-run` stops there and writes nothing), each step, the rewritten-file count, the CHANGELOG excerpt.
@@ -443,6 +461,7 @@ Behaviour:
 - A different checkout name is recognized only inside the rendered project-name slot. All other text must match the complete render, apart from the CLI and line-ending allowances above.
 - Migrations: below v0.10.0 — the closed-task journal `<docs>/archive/LOG.md` from the template; below v0.12.0 — deleting an untouched copy of `<docs>/ROADMAP.md` together with its two lines in `<docs>/README.md` ([01 § ROADMAP.md is not part of the layout](01-layout.md#roadmapmd-is-not-part-of-the-layout)). The journal migration creates an empty file and deletes no archive directory: folding what has accumulated is a separate `fold`, not a side effect of an upgrade.
 - `init` and `migrate` refuse when the stamp is newer than themselves: a downgrade is not supported.
+- For `docs-only`, `migrate` checks the reserved-path and release boundaries, then only updates the version stamp if needed. The tracker-era migrations and guide or journal redraws do not run, even for an old or missing stamp. Use `init` for missing documentation skeleton or adapter files.
 
 Output: the paths it rewrote or deleted, the files it kept and why, the stamp change; `--dry-run` prints the plan.
 

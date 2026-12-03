@@ -209,7 +209,7 @@ test('templates: skill frontmatter parses as a YAML mapping — a flat scalar wi
     ...srcFiles(TEMPLATES_DIR, '', ['.md']).filter(([rel]) => !rel.startsWith('en/') && !rel.startsWith('vendor/')),
     ...srcFiles(path.join(TEMPLATES_DIR, 'en'), '', ['.md']).map(([rel, abs]) => [`en/${rel}`, abs]),
   ].filter(([rel]) => rel.endsWith('/SKILL.md'));
-  assert.equal(files.length, 8, 'four skills in two layers');
+  assert.equal(files.length, 12, 'four base skills and two docs-only variants in two layers');
   assert.deepEqual(files.flatMap(([rel, abs]) => frontmatterFaults(rel, readFileSync(abs, 'utf8'))), []);
 });
 

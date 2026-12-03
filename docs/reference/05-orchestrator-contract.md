@@ -51,6 +51,8 @@ What an orchestrator, a skill or a script may rely on when it drives backslop: h
 
 ## `status --json`
 
+In `docs-only`, [task-only commands](02-cli.md#task-only-commands) refuse with exit 1, empty stdout and a diagnostic on stderr, including `status --json`, `tracks --json` and `readiness --json`. The existing JSON shapes below are unchanged when tracking is enabled.
+
 A real run on a project with a task in every status and one folded task, each list shortened to one item:
 
 ```json
@@ -405,21 +407,21 @@ After a conflict in a cherry-pick sequence, check the Git sequencer state and ac
 
 ## `backslop.json`
 
-The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fields, in the order the tool writes them:
+The single owner of the field semantics is the [01 config table](01-layout.md#backslopjson). The fourteen fields, in the order the tool writes them:
 
 | Field | For an orchestrator |
 |---|---|
 | `prefix` | the task number prefix in ids, file names and commit subjects |
-| `docs` | the documentation directory; status directories live under `<docs>/backlog/` |
+| `docs` | the documentation directory; with tracking enabled, status directories live under `<docs>/backlog/` |
 | `cli` | how to call the tool, with its version pin |
 | `gates` | the gate commands; an entry is a command string or `{ "command": "…", "when": ["<glob>", …] }` |
-| `completionRules` | optional array of explicitly enabled [built-in completion rules](01-layout.md#completion-rules); absent or `[]` does not enforce any |
+| `completionRules` | optional array of explicitly enabled [built-in completion rules](01-layout.md#completion-rules); absent or `[]` does not enforce any, and `docs-only` refuses a nonempty array |
 | `probe` | the mutation-probe command, or absent |
 | `writer` | extra scope of the `backslop-writer` pass, or absent |
 | `version` | the layout stamp, `X.Y.Z` |
 | `source` | where `upgrade` takes release tags from |
 | `lang` | `ru` or `en`: the language of human text |
-| `workflow` | `recommended` (also the default if absent) or `tracker`; selects installed instructions, not command checks |
+| `workflow` | `recommended` (also the default if absent), `tracker` or `docs-only`; the last installs documentation and disables task-only commands without weakening documentation checks |
 | `tools` | the selected adapters |
 | `hooks` | the harnesses whose project hook files carry backslop's agent hook records, or absent |
 | `agents.stepOverrides` | replacements of numbered steps of the managed block |
@@ -435,7 +437,8 @@ Stable, within one tagged version and across versions until an ADR changes it:
 
 | Command | Stable |
 |---|---|
-| `init --workflow recommended\|tracker` | persists the selection and updates owned instruction surfaces, or refuses on a conflict before writes |
+| `init --workflow recommended\|tracker\|docs-only` | persists the selection and updates owned instruction surfaces, or refuses on a conflict before writes; docs-only is fresh setup, and explicit opt-in adds tracking without rewriting authored documentation |
+| Task-only commands in `docs-only` | [refusal](02-cli.md#task-only-commands): exit 1, empty stdout, diagnostic on stderr, no mutations |
 | `status --json` | the keys of [`status --json`](#status---json), `null` for an empty `created`, `taken`, `area`, `cost` or `order`, the ordering of `queue` and `minor`, and the exit code |
 | `readiness [--json]` | the read-only behavior, report and refusal exits, and [JSON fields and values](#readiness---json) |
 | `gates --json`, `gates --dry-run --json` | the keys of [`gates --json`](#gates---json) and the exit code |
@@ -449,7 +452,7 @@ Stable, within one tagged version and across versions until an ADR changes it:
 | `adr` | the file name and the exit code |
 | `lint [--require-adapters] [--require-adapter <tool>]` | the exit code: 0 without errors, 1 with errors; `--require-adapters` requires all configured outputs; `--require-adapter <tool>` limits adapter checks to one configured harness and takes precedence; other gates remain active, neither option writes files |
 | `merge-changelog` | the exit codes: 0 merged; 1 with the result written and a conflict mark left; 1 with nothing written for a refusal |
-| `upgrade` | the effect on the pin, the rules pair, `ROLES.md`, the journal header and the live pins, and the exit code |
+| `migrate`, `upgrade` | preserve the workflow or its absence; `docs-only` skips tracker migrations and will not upgrade to an incompatible release; upgrade moves the pin and live pins as documented, and with tracking it redraws the rules pair, `ROLES.md` and the journal header |
 
 - What the table does not name — the ordering of `active`, `deferred` and `triage`, the other null cases, the counts of `gates`, the checks before the first move — is described behaviour, not a guarantee.
 - **The outcome discriminator** for a `--json` mode: exit 1 with JSON on stdout is a result; exit 1 with empty stdout is a refusal.

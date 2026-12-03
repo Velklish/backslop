@@ -25,7 +25,7 @@ The page names code by file and by identifier, not by line: find a line with `gr
 
 ## Modules
 
-`lib/` has 42 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
+`lib/` has 44 files. Every command is one module; the rest are shared. `lib/<name>.js` that exports `run` is a command only if it is in `COMMANDS`.
 
 ### Command modules
 
@@ -68,7 +68,7 @@ What command modules share lives in shared modules: the ADR scan in `lib/adr-sca
 
 | File | Responsibility | Key exports |
 |---|---|---|
-| `lib/config.js` | find, load and validate `backslop.json`; the layout paths; the managed-block markers; the `cli` spelling and its pin | `loadProject`, `loadConfig`, `validateConfig`, `saveConfig`, `layout`, `findRoot`, `projectHintsOrNull`, `CONFIG_FILE`, `STATUSES`, `LANGS`, `BLOCK_MARKERS`, `parseCli`, `pinRe`, `SOURCE` |
+| `lib/config.js` | find, load and validate `backslop.json`; the layout paths and task-only command check; the managed-block markers; the `cli` spelling and its pin | `loadProject`, `loadTrackerProject`, `requireTracker`, `loadConfig`, `validateConfig`, `saveConfig`, `layout`, `findRoot`, `projectHintsOrNull`, `CONFIG_FILE`, `STATUSES`, `LANGS`, `BLOCK_MARKERS`, `parseCli`, `pinRe`, `SOURCE` |
 | `lib/completion.js` | Parse bilingual criteria, responses and gaps and assess the built-in rules; shared by `readiness` and single completed `fold` | `assessCompletion`, `completionSummary`, `completionDetails` |
 | `lib/completion-input.js` | Common path containment and record reads for `readiness` and single `fold` | `checkCompletionLayout`, `readCompletionRecord`, `resolveCompletionPath` |
 | `lib/outcome-markdown.js` | Structured outcome headings and boundaries, shared by readiness and journal outcome extraction | `outcomeSectionHeading`, `outcomeLines`, `outcomeSectionBoundaries` |
@@ -90,8 +90,8 @@ What command modules share lives in shared modules: the ADR scan in `lib/adr-sca
 | `lib/adapter-ownership.js` | the generated marker: what makes an adapter output owned by the tool | `markGenerated`, `hasGeneratedMarker`, `isOwnedAdapterFile`, `adapterRel`, `GENERATED_MARKER` |
 | `lib/hooks-install.js` | the agent hook records of the selected `hooks` in the project hook files of the harnesses: the plan `init` writes and removes, the `lint` errors | `planHooks`, `applyHooks`, `hookErrors`, `hookFileRel`, `hookCommand` |
 | `lib/legacy-roadmap.js` | the text of the retired `docs/ROADMAP.md` and its `docs/README.md` lines, which the migration compares against | `LEGACY_ROADMAP`, `LEGACY_README_LINES` |
-| `lib/rules-docs.js` | the guides that belong to backslop, render matching for `migrate`, and the explicit workflow switch preflight | `RULES_DOCS`, `planWorkflowGuides`, `checkWorkflowPath`, `sameRulesRender`, `samePinned` |
-| `lib/workflow-compat.js` | tracker compatibility for recognized CLI forms and the upgrade target, without executing the configured CLI | `LAST_RELEASE_WITHOUT_WORKFLOW`, `supportsWorkflow`, `workflowCliProblem` |
+| `lib/rules-docs.js` | the guides that belong to backslop, render matching for `migrate`, and workflow preflight (owned guides and reserved tracker paths) | `RULES_DOCS`, `DOCS_INDEX_FILES`, `checkDocsOnlyLayout`, `planWorkflowGuides`, `checkWorkflowPath`, `sameRulesRender`, `samePinned` |
+| `lib/workflow-compat.js` | tracker and docs-only compatibility for recognized CLI forms and the upgrade target, without executing the configured CLI | `workflowCliProblem`, `workflowTargetProblem` |
 
 **Import rules that keep the graph acyclic.** `lib/text.js`, `lib/i18n.js` and `lib/adapters-registry.js` import nothing from `lib/`, and `lib/version.js` and `lib/legacy-roadmap.js` only `i18n`; `lib/frontmatter.js` imports only `text`, and `lib/ids.js` only `util`. `lib/log.js` does not import `lib/tasks.js` because `tasks` reads the journal; a helper that both need goes into the lower module. `lib/links.js` imports `lib/mdwalk.js` and not the other way round, which is why `linkGateFiles` lives in `mdwalk`.
 

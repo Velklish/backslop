@@ -13,9 +13,10 @@ const HELP_EN = `backslop — a file-based backlog with an archive, ADRs, and pr
 
 Commands:
   init [--dir docs] [--prefix BS] [--cli <command>] [--lang ru|en] [--tools <CSV|none>] [--hooks <CSV|none>]
-       [--workflow recommended|tracker]
+       [--workflow recommended|tracker|docs-only]
                                                       create docs, adapters, agent hooks, AGENTS.md block, and backslop.json
                                                       recommended by default; tracker omits the recommended procedure
+                                                      docs-only installs documentation without task tracking (fresh setup)
   new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <level>] [--hypothesis]]]
                                                       create a task (triage/ by default) or a finding for task N / N.M;
                                                       --parent without --minor is a major finding: --cost critical|major sets its Cost;
@@ -70,6 +71,8 @@ Commands:
                                                       heading; result on stdout or in --out, report on stderr
   version | --version | -v                            print the backslop version
   help | --help | -h | <command> --help               show this help
+
+In docs-only, task commands and seed --queue-reference refuse; use seed --scan for inventory.
 
 A flag value that starts with a dash goes in the “=” form: --title="--…". Without “=” it is
 accepted unless it matches a flag name of that command; -h and --help in a value position are values.

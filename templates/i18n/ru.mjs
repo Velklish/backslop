@@ -266,13 +266,21 @@ export const messages = {
   'next: {cli} lint validates the layout; an adapter installs the skills, including the one that populates docs: {cli} init --tools claude|cursor|codex; update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; скиллы, и с ними наполнение docs, ставит adapter: {cli} init --tools claude|cursor|codex; обновление — {cli} upgrade',
   '--tools “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--tools «{raw}»: claude, cursor, codex через запятую или none',
   '--hooks “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--hooks «{raw}»: claude, cursor, codex через запятую или none',
-  '{config}: workflow must be recommended or tracker': '{config}: workflow должен быть recommended или tracker',
-  'tracker workflow needs an exact release pin newer than v{last}; run {cli} upgrade first': 'для tracker нужен точный пин на выпуск новее v{last}; сначала запусти {cli} upgrade',
-  '{cli} is pinned to v{pin}, which does not support tracker workflow. Upgrade the pin first to a release newer than v{last}, or explicitly configure a workflow-aware local CLI (--cli for a fresh init)': '{cli} закреплён на v{pin}, где нет режима tracker. Сначала обнови пин на выпуск новее v{last} или явно укажи локальную команду, которая поддерживает tracker (--cli при первой установке)',
-  'this checkout reports v{version}; generate a tracker layout with the configured release newer than v{last} ({cli}), or explicitly configure a workflow-aware local CLI': 'эта рабочая копия сообщает v{version}; создай раскладку tracker настроенным выпуском новее v{last} ({cli}) или явно укажи локальную команду с поддержкой tracker',
-  '{cli} resolves to package version v{installed}; upgrade the installed backslop to a release newer than v{last} before using tracker workflow, or explicitly configure a workflow-aware local CLI': '{cli} использует пакет v{installed}; перед включением tracker обнови установленный backslop до выпуска новее v{last} или явно укажи локальную команду с поддержкой tracker',
+  '{config}: workflow must be recommended, tracker or docs-only': '{config}: workflow должен быть recommended, tracker или docs-only',
+  '{config}: docs-only cannot enable completionRules; they apply only with task tracking': '{config}: в docs-only нельзя включить completionRules: они действуют только с трекером',
+  '{workflow} workflow needs an exact release pin newer than v{last}; run {cli} upgrade first': 'для {workflow} нужен точный пин на выпуск новее v{last}; сначала запусти {cli} upgrade',
+  '{cli} is pinned to v{pin}, which does not support {workflow} workflow. Upgrade the pin first to a release newer than v{last}, or explicitly configure a workflow-aware local CLI (--cli for a fresh init)': '{cli} закреплён на v{pin}, где нет режима {workflow}. Сначала обнови пин на выпуск новее v{last} или явно укажи локальную команду, которая поддерживает {workflow} (--cli при первой установке)',
+  'this checkout reports v{version}; generate a {workflow} layout with the configured release newer than v{last} ({cli}), or explicitly configure a workflow-aware local CLI': 'эта рабочая копия сообщает v{version}; создай раскладку {workflow} настроенным выпуском новее v{last} ({cli}) или явно укажи локальную команду с поддержкой {workflow}',
+  '{cli} resolves to package version v{installed}; upgrade the installed backslop to a release newer than v{last} before using {workflow} workflow, or explicitly configure a workflow-aware local CLI': '{cli} использует пакет v{installed}; перед включением {workflow} обнови установленный backslop до выпуска новее v{last} или явно укажи локальную команду с поддержкой {workflow}',
   'v{target} does not support tracker workflow; upgrade to a release newer than v{last}': 'в v{target} нет режима tracker; обновись до выпуска новее v{last}',
-  '--workflow “{workflow}”: expected recommended or tracker': '--workflow «{workflow}»: ожидается recommended или tracker',
+  'v{target} does not support docs-only workflow; upgrade to a release newer than v{last}': 'в v{target} нет режима docs-only; обновись до выпуска новее v{last}',
+  '--workflow “{workflow}”: expected recommended, tracker or docs-only': '--workflow «{workflow}»: ожидается recommended, tracker или docs-only',
+  '--workflow docs-only cannot be combined with another workflow': '--workflow docs-only нельзя сочетать с другим режимом',
+  '{command} requires task tracking; this project uses docs-only. To opt in, run {cli} init --workflow tracker': 'для {command} нужен трекер, а этот проект использует docs-only. Чтобы включить трекер, запусти {cli} init --workflow tracker',
+  '{out}: conflicts with docs-only; tracker paths are reserved and will not be removed or converted. Keep tracking, or choose an unused documentation layout for a fresh setup': '{out}: конфликт с docs-only; пути трекера зарезервированы и не будут удалены или преобразованы. Оставь трекер или выбери незанятую раскладку для новой установки',
+  'docs-only is a fresh setup option; init will not disable task tracking in an existing project': 'docs-only выбирают при новой установке; init не отключает трекер существующего проекта',
+  'expected a documentation file': 'ожидался файл документации',
+  'documentation file missing or not a file — run {cli} init to restore the skeleton': 'файл документации отсутствует или это не файл — запусти {cli} init для восстановления скелета',
   '{out}: workflow instructions cannot be written through symlink {link}': '{out}: инструкции нельзя записать через символическую ссылку {link}',
   '{out}: not an untouched workflow guide — preserve or move your edits outside the guide, then run {cli} init --workflow {workflow}': '{out}: руководство не совпадает с шаблоном — сохрани или перенеси правки за пределы руководства, затем запусти {cli} init --workflow {workflow}',
   '{out}: not a backslop-owned workflow guide — migrate will not overwrite it; move it and fix its links before retrying': '{out}: руководство не принадлежит backslop — migrate его не перезапишет; перенеси файл, поправь ссылки и повтори команду',
@@ -737,9 +745,10 @@ export const help = (version) => `backslop — бэклог для слопа: �
 
 Команды:
   init [--dir docs] [--prefix BS] [--cli <команда>] [--lang ru|en] [--tools <CSV|none>] [--hooks <CSV|none>]
-       [--workflow recommended|tracker]
+       [--workflow recommended|tracker|docs-only]
                                                       разложить скелет docs, adapters, хуки агента, блок в AGENTS.md, backslop.json
                                                       по умолчанию recommended; tracker не устанавливает рекомендуемый процесс
+                                                      docs-only устанавливает документацию без трекера (новая установка)
   new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <уровень>] [--hypothesis]]]
                                                       завести задачу (по умолчанию в triage/) или находку задачи N / N.M;
                                                       --parent без --minor — major-находка: --cost critical|major задаёт её «Цену»;
@@ -794,6 +803,8 @@ export const help = (version) => `backslop — бэклог для слопа: �
                                                       по заголовку; результат в stdout или в --out, отчёт в stderr
   version | --version | -v                            версия backslop
   help | --help | -h | <команда> --help               эта справка
+
+В docs-only команды задач и seed --queue-reference откажут; для инвентаризации используй seed --scan.
 
 Значение флага, начинающееся с дефиса, — формой с «=»: --title="--…". Без «=» оно принимается,
 если не совпадает с именем флага этой команды; -h и --help на месте значения — тоже значение.

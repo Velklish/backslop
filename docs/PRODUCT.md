@@ -30,8 +30,8 @@ Agent findings, local detail, and the outcome can accompany the source statement
 
 The card can add investigation and verification results locally. No platform integration or automatic synchronization is implied.
 
-**Documentation without tracking.** A developer consults the repository's reference, ADRs, and glossary to understand a service without using its task tracker. These are ordinary files today; a documentation-only installation that omits the bundled tracker is planned direction, not a current setup option.
+**Documentation without tracking.** A developer installs the repository's reference, ADRs, and glossary with `init --workflow docs-only`, checks the documentation with `lint`, and reviews findings without filing tasks.
 
 ## Direction and current behavior
 
-`init` lays down a bundled documentation and tracker skeleton. Its recommended workflow is the default, but a project can explicitly [install the tracker without the procedure](../README.md#choose-a-workflow). This does not turn off tracker safeguards or install documentation on its own. See the [reference](reference/README.md) for what the commands check.
+Bare `init` lays down a bundled documentation and tracker skeleton with the recommended workflow. A project can explicitly [install the tracker without the procedure](../README.md#choose-a-workflow), keeping its safeguards, or [install documentation on its own](../README.md#documentation-without-task-tracking) on a fresh setup. See the [reference](reference/README.md) for what the commands check.

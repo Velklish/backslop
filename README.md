@@ -6,7 +6,7 @@ backslop keeps tasks, architectural decisions, and project documentation next to
 
 It is for developers working across agent sessions, tools, and models who need to assess the outcome behind an agent's claim that work is done. It also preserves current project knowledge: reference, ADRs, and a glossary are valuable even without task tracking.
 
-The [product purpose and principles](docs/PRODUCT.md) guide backslop: data lives alongside code in ordinary files readable and editable without a special UI; data and tools remain useful across agents; and you can use the tracker without adopting the complete workflow. A documentation-only installation is not available.
+The [product purpose and principles](docs/PRODUCT.md) guide backslop: data lives alongside code in ordinary files readable and editable without a special UI. You can install the tracker without adopting the complete workflow, or use the documentation tools on their own.
 
 The goal is to make unresolved criteria, missing checks, limitations, and workarounds visible by default, with completion conditions enforced only when explicitly enabled by a project. This is product direction, not a description of every current gate. Structural checks cannot determine whether an outcome is true; a person or agent must judge the evidence.
 
@@ -56,15 +56,21 @@ For an existing project, use the command in its `backslop.json` → `cli` field.
 
 Bare `init` installs the recommended workflow unless the project already chose otherwise. Add `--workflow tracker` on a fresh install, or run `<cli> init --workflow tracker` in an existing project to keep task tracking without the recommended roles, review cadence or commit strategy. Run `<cli> init --workflow recommended` to restore them. The choice is saved in `backslop.json` and preserved by bare `init` and `upgrade`.
 
-Tracker mode requires the first release after `v1.0.0` or later. Upgrade an older or unpinned CLI before switching. When developing the tool locally before that release, use an explicit `--cli` on a fresh install that invokes your workflow-aware checkout. `init` does not execute local wrappers to check their version.
+`tracker` and `docs-only` require the first release after `v1.0.0` or later. Upgrade an older or unpinned CLI before switching. When developing the tool locally before that release, use an explicit `--cli` on a fresh install that invokes your workflow-aware checkout. `init` does not execute local wrappers to check their version.
 
 Switching updates the managed block and untouched backslop guides, removes only tool-owned adapter outputs that no longer apply, and keeps tasks, archive records, hooks, and gates. It refuses to overwrite an edited guide or a foreign file at a shipped skill path of a selected adapter. Keep your own instructions outside the backslop block and guides. See the [switching rules](docs/reference/01-layout.md#workflow-selection).
+
+### Documentation without task tracking
+
+On a fresh setup, run `<cli> init --workflow docs-only` (add `--tools codex`, `claude` or `cursor` to install agent guidance). This creates the documentation index, ADR skeleton, reference index and glossary, without a backlog, archive or task roles. Use `<cli> seed --scan` for candidates, `<cli> adr <slug>` to record a decision, and `<cli> lint` to check links, ADRs and live quotes. [Walk through seeding and reviewing the docs](docs/reference/02-cli.md#documentation-only-walkthrough); the agent reports findings without opening tasks.
+
+To add task tracking later, run `<cli> init --workflow tracker` (or `--workflow recommended` for the full procedure). The authored docs stay in place. `docs-only` is not a way to disable an existing tracker: `init` refuses without modifying it, even if it is empty.
 
 ## Use it with an agent
 
 With an adapter installed, ask your agent to **"populate docs using backslop"**. The `backslop-seed` skill inspects the repository, asks about decisions it cannot establish from the code, and fills the glossary and initial ADRs. It builds a reference index and queues tasks for the detailed sections.
 
-Selected adapters install `backslop-seed` in either mode and the remaining skills below only with the recommended workflow:
+Selected adapters install `backslop-seed` in every mode. In `docs-only` it writes reference sections directly rather than queuing tasks. `docs-only` and `recommended` also install `backslop-writer` and its writing dependencies; only `recommended` installs the task and batch skills.
 
 | Skill | Use it to |
 |---|---|
@@ -74,7 +80,7 @@ Selected adapters install `backslop-seed` in either mode and the remaining skill
 | `backslop-writer` | Check documentation against the code and audit its style |
 | `backslop-techdoc`, `backslop-humanizer` | Apply technical writing guidance and remove common AI writing patterns |
 
-`backslop-writer` checks documentation before a release or when a run with workers closes. Release mode also checks style; audit mode reports findings for a selected document.
+In the recommended workflow `backslop-writer` checks documentation before a release or when a run with workers closes, and files audit findings in the tracker. In `docs-only` it returns a standalone evidence-based audit or currency report without filing anything.
 
 Skills are instructions for your agent. backslop does not run a model or launch workers itself.
 
