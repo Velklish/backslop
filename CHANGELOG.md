@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fold verification before publication** — keep the per-task draft and verify the full embedded body in the exact final commit, or check the named revision and expected archive paths. The guidance covers recommended and tracker workflows; `show` remains a separate retrieval check. `fold`, `show`, `lint` and the journal format are unchanged.
+
+- **Fold-guide refresh without a version bump** — tracker `init` and explicit workflow switches recognize the exact preceding archive and tracker backlog guides in both languages. Same-version `migrate` refreshes these owned guides under its existing dirty-file safeguards; it does not overwrite edited variants.
+
 - **Documentation-only setup** — `init --workflow docs-only` installs ADRs, reference and a glossary without task tracking. Documentation lint remains active, and selected adapters install seed and writer guidance that reports findings without tasks. An explicit opt-in adds tracking later without replacing authored docs. Existing tracker installations and their records are not converted.
 
 - **Optional recommended workflow** — `init --workflow tracker` installs task tracking and its safeguards without the default worker, review and commit procedure. Bare `init` and `upgrade` preserve the choice; `init --workflow recommended` restores the full instructions. Tracker mode requires a release newer than `v1.0.0` or an explicitly configured workflow-aware local CLI. Switching refuses edited guides and foreign adapter files, but recognizes untouched guides from differently named checkouts.

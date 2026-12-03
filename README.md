@@ -56,6 +56,8 @@ For an existing project, use the command in its `backslop.json` → `cli` field.
 
 Bare `init` installs the recommended workflow unless the project already chose otherwise. Add `--workflow tracker` on a fresh install, or run `<cli> init --workflow tracker` in an existing project to keep task tracking without the recommended roles, review cadence or commit strategy. Run `<cli> init --workflow recommended` to restore them. The choice is saved in `backslop.json` and preserved by bare `init` and `upgrade`.
 
+If your untouched guides predate fold verification, bare tracker `init` still repairs adapters. Run `<cli> migrate` from a clean checkout to refresh those guides even when the version stamp has not changed.
+
 `tracker` and `docs-only` require the first release after `v1.0.0` or later. Upgrade an older or unpinned CLI before switching. When developing the tool locally before that release, use an explicit `--cli` on a fresh install that invokes your workflow-aware checkout. `init` does not execute local wrappers to check their version.
 
 Switching updates the managed block and untouched backslop guides, removes only tool-owned adapter outputs that no longer apply, and keeps tasks, archive records, hooks, and gates. It refuses to overwrite an edited guide or a foreign file at a shipped skill path of a selected adapter. Keep your own instructions outside the backslop block and guides. See the [switching rules](docs/reference/01-layout.md#workflow-selection).
@@ -107,7 +109,7 @@ The recommended workflow separates implementation from acceptance:
 
 Before folding, use `readiness N` to inspect recorded support and gaps without running checks. Gaps are reported by default; only explicitly enabled [`completionRules`](docs/reference/01-layout.md#completion-rules) can add a refusal to a single completed fold. Recorded support is not independent verification.
 
-One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. In tracker mode, your project decides who does that work, and folding is still optional. In either mode, follow the [fold requirements](docs/reference/02-cli.md#fold) to keep the draft, body revision and attachments retrievable with `show N`.
+One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. In tracker mode, your project decides who does that work, and folding is still optional. In either mode, [verify a new fold before publication](docs/reference/02-cli.md#verify-a-new-fold-before-publication): compare the saved draft against the exact final commit, or check the journal's named revision and archive paths. Use `show N` separately to check retrieval, not completeness.
 
 Task cards can state observable outcome criteria with stable local references such as `C1`. The result responds to each with a supported claim and evidence, an unmet outcome or an unverified outcome and explanation, and records unresolved gaps and their effect. Missing information is unknown, not success. External tasks retain their complete source statement and identifier or link in the card. Existing records remain readable without migration; see the [format](docs/reference/01-layout.md#task-file).
 

@@ -10,9 +10,36 @@ const template = (layer, ...rel) => readFileSync(path.join(REPO, 'templates', ..
 test('skills: the acceptance recipe of backslop-task commits the draft with --cleanup=verbatim', () => {
   for (const [lang, layer] of LAYERS) {
     const text = template(layer, 'skills', 'backslop-task', 'SKILL.md');
-    assert.ok(text.includes('git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"'), `${lang}: the recipe names the flag`);
+    for (const suffix of ['-N', '']) {
+      assert.ok(text.includes(`git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT${suffix}"`), `${lang}: the recipe names the flag`);
+    }
     assert.doesNotMatch(text, /git commit -F/, `${lang}: no commit of the draft without the flag`);
   }
+});
+
+test('fold publication: both workflows point to the exact-commit check', () => {
+  for (const [lang, layer] of LAYERS) {
+    const guide = template(layer, 'docs', 'archive', 'README.md');
+    const tracker = template(layer, 'tracker', 'docs', 'backlog', 'README.md');
+    const anchor = tracker.match(/\.\.\/archive\/README\.md#([^)]*)/);
+    assert.ok(anchor, `${lang}: tracker mode does not point to the publication check`);
+    const heading = guide.split('\n').filter((line) => line.startsWith('## ')).map((line) => line.slice(3))
+      .find((line) => line.toLowerCase().replaceAll(' ', '-') === anchor[1]);
+    assert.ok(heading, `${lang}: the tracker guide's anchor has no target`);
+    for (const rel of ['agents-section.md', 'skills/backslop-task/SKILL.md', 'skills/backslop-batch/SKILL.md']) {
+      const text = template(layer, ...rel.split('/'));
+      const pointer = text.split('\n').find((line) => line.includes(heading) && line.includes('`{{docs}}/archive/README.md`'));
+      assert.ok(pointer, `${lang} ${rel}: no pointer to the publication check`);
+      if (!rel.includes('backslop-batch')) {
+        assert.match(text, /fold N > .*\/BACKSLOP_DRAFT-N"/);
+        assert.match(text, /`\{\{cli\}\} show N.k`/);
+      }
+    }
+  }
+  const reference = readFileSync(path.join(REPO, 'docs/reference/02-cli.md'), 'utf8');
+  assert.match(reference, /archive\/README\.md#verify-before-publication/);
+  assert.match(reference, /exact final commit/);
+  assert.match(reference, /neither a zero `show` exit nor green `lint` proves byte completeness/);
 });
 
 test('skills: the acceptance recipe of backslop-task carries the attachment branch: squash, fold, commit the draft', () => {

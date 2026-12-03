@@ -674,10 +674,10 @@ This page is for a person or a script that calls the CLI. It holds every command
 <!-- quote:reference/02-cli.md -->
 ```text
 - The recommended workflow's acceptance procedure is four steps, one action each:
-  1. Run `fold N > "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. Expect the journal line in `<docs>/archive/LOG.md`, the task directory gone from the tree, and the draft in a file outside the working tree, because `git add -A` would otherwise take it into the task commit.
+  1. Run `fold N > "$(git rev-parse --git-dir)/BACKSLOP_DRAFT-N"`, replacing `N` with the task number in the command and filename. Expect the journal line in `<docs>/archive/LOG.md`, the task directory gone from the tree, and a task-specific draft outside the working tree, because `git add -A` would otherwise take it into the task commit.
   2. Run `git add -A`. Expect the changes of the fold, the journal line and the removed directory, staged.
   3. Run `git reset --soft <base>`. Expect `HEAD` on `<base>` and the index still holding the whole change of the task.
-  4. Run `git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. Expect one acceptance commit whose message is the draft, with the subject `<prefix>-N: <what was done>`; `--cleanup=verbatim` stops git from cleaning the message at all.
+  4. Run `git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT-N"`. Expect one acceptance commit whose message is the draft, with the subject `<prefix>-N: <what was done>`; `--cleanup=verbatim` disables Git's message cleanup but does not stop hooks from editing the message.
 ```
 <!-- /quote -->
 
