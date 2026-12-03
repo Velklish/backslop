@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { dateFromResult, renderOutcome } from '../lib/log.js';
 import { resolveCompletionPath } from '../lib/completion-input.js';
-import { outcomeSectionBoundaries } from '../lib/outcome-markdown.js';
+import { outcomeLines, outcomeSectionBoundaries } from '../lib/outcome-markdown.js';
 import { SECTION, cleanup, cli, gitAll, makeProject, put, read, ruRe, run } from './helpers.mjs';
 
 const RESPONSES = 'require-criterion-responses';
@@ -165,6 +165,50 @@ test('quoted fences and a Setext heading after a blank line bound structured rec
   assert.deepEqual(data.criteria.map(({ id }) => id), ['C1']);
   assert.deepEqual(data.issues, []);
   assert.equal(data.gaps.state, 'none-claimed');
+});
+
+test('a list item fence ends before the next criterion even without a closing delimiter', (t) => {
+  const root = fixture(t);
+  config(root);
+  put(root, `${ARCHIVED}/task.md`, `${CARD}  \`\`\`text\n  - C9: Sample only\n\n- C2: Retain the report\n`);
+  put(root, `${ARCHIVED}/result.md`, result(CLAIM));
+  gitAll(root);
+  const readiness = cli(root, ['readiness', '1', '--json']);
+  const { criteria, issues, rules } = JSON.parse(readiness.out);
+  assert.deepEqual(criteria.map(({ id, state }) => [id, state]), [['C1', 'SUPPORTED'], ['C2', 'UNKNOWN']]);
+  assert.equal(readiness.code, 2, readiness.err);
+  assert.deepEqual(issues.map(({ code, id }) => [code, id]), [['missing-response', 'C2']]);
+  assert.deepEqual(rules.map(({ state }) => state), ['unknown', 'unknown']);
+  const advisory = cli(root, ['fold', '1', '--dry-run']);
+  assert.equal(advisory.code, 0, advisory.err);
+  assert.match(advisory.err, /C2: Retain the report — UNKNOWN/);
+  config(root, { completionRules: [RESPONSES, SUPPORT] });
+  const before = snapshot(root);
+  for (const flags of [[], ['--dry-run']]) {
+    const fold = cli(root, ['fold', '1', ...flags]);
+    assert.equal(fold.code, 1, fold.err);
+    assert.equal(fold.out, '');
+    assert.match(fold.err, /fold refused by completion rule\(s\) require-criterion-responses, require-supported-criteria/);
+    assert.deepEqual(snapshot(root), before);
+  }
+});
+
+test('fence blanking preserves valid plain, quoted and nested fences', () => {
+  for (const [label, before, fence, after] of [
+    ['plain', [], ['~~~~text', '- C9: Sample', '~~~', '## Outcome criteria', '~~~~'], '- C2: Sibling'],
+    ['quoted', [], ['> ```text', '> - C9: Sample', '> ```'], '- C2: Sibling'],
+    ['nested', ['- C1: Export a report'], [
+      '  1.   ~~~~text', '       - C9: Sample', '', '       ~~~', '       ## Outcome criteria', '       ~~~~',
+    ], '- C2: Sibling'],
+    ['nested dedent', ['- C1: Export a report'], [
+      '  - ```text', '    - C9: Sample',
+    ], '  - Sibling of the nested item'],
+    ['quoted list dedent', ['> - An example'], ['>   ```text', '>   - C9: Sample'], '> - Quoted sibling'],
+    ['quote dedent out of list', ['- An example'], ['  > ```text', '  > - C9: Sample'], '> Separate quote'],
+  ]) {
+    const lines = [...before, ...fence, after];
+    assert.deepEqual(outcomeLines(lines.join('\r\n')), [...before, ...fence.map((s) => ' '.repeat(s.length)), after], label);
+  }
 });
 
 for (const [label, continuation] of [
