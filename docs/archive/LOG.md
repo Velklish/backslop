@@ -477,3 +477,11 @@ An `—` outcome means that `result.md` did not name one. An `—` commit means 
 - <a id="bs-195.2"></a>`BS-195.2-hook-codex-cursor-stop-not-run` · 2026-10-23 · batch BS-253 · — · hook: stop was not run under Codex or Cursor with this command
 - <a id="bs-238"></a>`BS-238-final-public-history-cleanup` · 2026-10-23 · completed · — · Final cleanup of public history and release artifacts
 - <a id="bs-256"></a>`BS-256-final-documentation-currency` · 2026-10-23 · completed · — · Check documentation currency after the accepted run
+- <a id="bs-257"></a>`BS-257-project-purpose-and-principles` · 2026-12-03 · completed · `1740326946` · Document Backslop purpose, audience and product principles
+- <a id="bs-258"></a>`BS-258-task-outcome-criteria` · 2026-12-03 · completed · `1740326946` · Connect task outcome criteria to results and unresolved gaps
+- <a id="bs-259"></a>`BS-259-project-completion-rules` · 2026-12-03 · completed · `1740326946` · Check completion against explicitly enabled project rules
+- <a id="bs-260"></a>`BS-260-optional-workflow` · 2026-12-03 · completed · `1740326946` · Make the recommended workflow an explicit option
+- <a id="bs-261"></a>`BS-261-standalone-documentation` · 2026-12-03 · completed · `1740326946` · Support documentation without the task tracker
+- <a id="bs-262"></a>`BS-262-task-worktree-cleanup` · 2026-12-03 · completed · `1740326946` · Remove the task worktree and branch as the last acceptance step
+- <a id="bs-263"></a>`BS-263-verify-fold-draft-before-publication` · 2026-12-03 · completed · `1740326946` · Verify folded task bodies before publication
+- <a id="bs-264"></a>`BS-264-resume-task-cherry-pick-after-conflict` · 2026-12-03 · completed · `1740326946` · Account for remaining task commits after a cherry-pick conflict
