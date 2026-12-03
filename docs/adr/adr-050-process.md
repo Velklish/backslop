@@ -15,6 +15,8 @@ A project needs a task tracker and a decision log that live next to the code, th
 
 ## Decision
 
+The role split and commit strategy below are the recommended workflow. Projects that choose [tracker mode](adr-060-workflow-selection.md) still use the same files, commands and integrity checks without installing that procedure.
+
 - **A task is one file** `<PREFIX>-N[.k]-<slug>.md` (`taskFileRe` in `lib/tasks.js`): the prefix follows `PREFIX_RE` in `lib/config.js`, the slug is lower-case Latin letters and digits joined by hyphens (`SLUG_SRC` in `lib/ids.js`). Its first line is `# <id> · <title>`, and the heading names the same number as the file name (lint gate 2, `lintTaskFiles` in `lib/lint.js`).
 - **The status is the directory** under `<docs>/backlog/`: `triage`, `queue`, `active`, `deferred`, `minor` (`STATUSES` in `lib/config.js`). The backlog holds these five directories and `README.md` and nothing else — no index file (gate 3, `lintBacklogLayout`); a status directory holds only task files (gate 2). `new <slug>` creates a task in `triage/`, `--queue` puts it in `queue/`, `--minor` in `minor/`.
 - **The list is a command.** `status` prints active, queue by rank, deferred, triage, minor by scope and the archive count, read from disk each time (`collectStatus` in `lib/status.js`); `status --json` gives the same content to orchestrators and scripts. Queue rank is a field of each queued file ([the queue-order ADR](adr-049-queue-order.md)).

@@ -34,4 +34,4 @@ The card can add investigation and verification results locally. No platform int
 
 ## Direction and current behavior
 
-The principles guide future changes; they do not claim that every tool is independently installable or that all completion rules are optional today. The current `init` lays down a bundled documentation and tracker skeleton and managed instructions. Current commands and checks are described in the [user guide](../README.md) and [reference](reference/README.md); this statement changes no behavior.
+`init` lays down a bundled documentation and tracker skeleton. Its recommended workflow is the default, but a project can explicitly [install the tracker without the procedure](../README.md#choose-a-workflow). This does not turn off tracker safeguards or install documentation on its own. See the [reference](reference/README.md) for what the commands check.

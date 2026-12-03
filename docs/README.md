@@ -31,6 +31,7 @@ The canonical project documentation. For current work, use `node bin/backslop.js
 | [adr/adr-057-markdown-heading-anchors.md](adr/adr-057-markdown-heading-anchors.md) | Markdown heading anchors use a precise local contract | Accepted |
 | [adr/adr-058-task-outcome-criteria.md](adr/adr-058-task-outcome-criteria.md) | Local outcome criteria, responses and unresolved gaps | Accepted |
 | [adr/adr-059-project-completion-rules.md](adr/adr-059-project-completion-rules.md) | Read-only readiness and opt-in enforcement for a single completed fold | Accepted |
+| [adr/adr-060-workflow-selection.md](adr/adr-060-workflow-selection.md) | Recommended workflow by default, with an explicit tracker option | Accepted |
 
 ## Cross-cutting principles
 
@@ -69,7 +70,7 @@ For an external issue, a local backslop card must contain the full source task s
 
 <!-- quote:reference/02-cli.md -->
 ```text
-- At the tool version, a complete render of either language with one valid previous `cli` command in every slot is redrawn for the configured `cli`, including a switch from pinned npx to `npx --no-install backslop`. The captured command must satisfy the `cli` field's non-empty, single-line and block-value rules. Differences only in pins of the configured `cli` spec are also accepted. Line endings alone do not cause a redraw; other edits stay and are named. Journal entries are never used to detect the previous command and keep their bytes.
+- At the tool version, a complete render for the stored workflow and either language with one valid previous `cli` command in every slot is redrawn for the configured `cli`, including a switch from pinned npx to `npx --no-install backslop`. The captured command must satisfy the `cli` field's non-empty, single-line and block-value rules. Differences only in pins of the configured `cli` spec are also accepted. Line endings alone do not cause a redraw; other edits stay and are named. Journal entries are never used to detect the previous command and keep their bytes.
 ```
 <!-- /quote -->
 
@@ -570,7 +571,7 @@ What the agent decides without asking, and what goes to the owner, is in [ROLES.
 
 <!-- quote:reference/01-layout.md -->
 ```text
-- **The rest of the skeleton** — `README.md`, `GLOSSARY.md`, `reference/README.md`, the process ADR, `archive/LOG.md` below its header — belongs to the project, and nothing redraws it. `ROLES.md` holds the role protocol the backlog README links to, and a new project gets it from `init`.
+- **The rest of the skeleton** — `README.md`, `GLOSSARY.md`, `reference/README.md`, the process ADR, `archive/LOG.md` below its header — belongs to the project, and nothing redraws it. A new project gets `ROLES.md` from `init` in either mode.
 ```
 <!-- /quote -->
 
@@ -600,7 +601,7 @@ What the agent decides without asking, and what goes to the owner, is in [ROLES.
 
 <!-- quote:reference/02-cli.md -->
 ```text
-- An attachment not in `HEAD`, or differing from it — the refusal names the files and points to the attachment branch of the acceptance procedure below, or to moving them out of the directory and linking them from `result.md`.
+- An attachment not in `HEAD`, or differing from it — the refusal names the files and asks to commit them first, or move them out of the directory and link them from `result.md`.
 ```
 <!-- /quote -->
 
@@ -660,7 +661,7 @@ What the agent decides without asking, and what goes to the owner, is in [ROLES.
 
 <!-- quote:reference/02-cli.md -->
 ```text
-- Lays down the skeleton; the rules of a repeated run are in [01 § Re-run init](01-layout.md#re-run-init). An existing `docs/` file is not touched, nor are the rules pair and `ROLES.md` — `migrate` redraws them. An existing `ROLES.md` that is no render and lacks the "This file belongs to backslop" paragraph is kept, and `init` warns, naming the file and asking to rename it and run `init` again, which lays backslop's file; the block and the backlog README point at that path. The process ADR is `adr-001-process.md`, or the next free number in a project with ADRs of its own.
+- Lays down the skeleton; the rules of a repeated run are in [01 § Re-run init](01-layout.md#re-run-init). Existing docs are untouched except for the three guides on an explicit workflow selection. In bare recommended mode, `init` keeps a foreign `ROLES.md` and warns. The process ADR is `adr-001-process.md`, or the next free number in a project with ADRs of its own.
 ```
 <!-- /quote -->
 
@@ -672,7 +673,7 @@ This page is for a person or a script that calls the CLI. It holds every command
 
 <!-- quote:reference/02-cli.md -->
 ```text
-- The acceptance procedure is four steps, one action each:
+- The recommended workflow's acceptance procedure is four steps, one action each:
   1. Run `fold N > "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. Expect the journal line in `<docs>/archive/LOG.md`, the task directory gone from the tree, and the draft in a file outside the working tree, because `git add -A` would otherwise take it into the task commit.
   2. Run `git add -A`. Expect the changes of the fold, the journal line and the removed directory, staged.
   3. Run `git reset --soft <base>`. Expect `HEAD` on `<base>` and the index still holding the whole change of the task.
@@ -767,7 +768,7 @@ Where things live in the tool's own code, and the routine changes spelled out st
 
 <!-- quote:reference/02-cli.md -->
 ```text
-- **Do not commit between `archive N` and `fold N`** — except in the attachment branch below. A directory committed between them gives the line that commit as its revision, and a squash before the push drops it from history. A `fixup` onto the worker's commit discards the draft, and nothing is squashed after the fold. `lint` gate 13 catches a revision that is not in the history of `HEAD` ([03. Lint gates](03-lint.md)), so `lint` runs on the final commit, before the push.
+- **With the recommended squash recipe, do not commit between `archive N` and `fold N`** — except in the attachment branch below. A directory committed between them gives the line that commit as its revision, and a squash before the push drops it from history. A `fixup` onto the worker's commit discards the draft, and nothing is squashed after the fold. In either workflow `lint` gate 13 catches a revision that is not in the history of `HEAD` ([03. Lint gates](03-lint.md)).
 ```
 <!-- /quote -->
 

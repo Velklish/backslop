@@ -385,6 +385,8 @@ These are the commands an orchestrator uses to change the tracker. The behaviour
 
 ## Worker and approver
 
+These are conventions of the recommended workflow. A project that selects `tracker` assigns responsibilities itself; it can still call the lifecycle commands or explicitly request a worker brief.
+
 - A worker changes only its own branch or worktree. Its only tracker write is a new finding file, `new <slug> --parent N[.M]` (with `--minor --evidence "…"` for a minor or a hypothesis); it never moves, archives, folds or edits an existing task file, and never touches `archive/`.
 - The approver — under orchestration, the orchestrator — accepts: it reviews, runs `archive`, completes `result.md`, runs `fold`, and moves tasks between statuses in the triage review.
 - The rest of the worker boundary is stated by the brief template, [templates/en/brief.md](../../templates/en/brief.md).
@@ -394,11 +396,11 @@ After a conflict in a cherry-pick sequence, check the Git sequencer state and ac
 
 ## The managed block
 
-`init` writes the process section into `AGENTS.md` between the markers `<!-- backslop:start -->` and `<!-- backslop:end -->`; the rules are in [01 § Re-run init](01-layout.md#re-run-init).
+`init` writes the instructions for the stored workflow into `AGENTS.md` between the markers `<!-- backslop:start -->` and `<!-- backslop:end -->`; the rules are in [01 § Workflow selection](01-layout.md#workflow-selection).
 
 - A marker counts only on a line of its own. The block is replaced between its markers, or appended at the end of the file when there are none. A marker on its own line twice, or a marker without its pair, is refused before the first write.
 - Text outside the markers is the project's and survives `init`.
-- `agents.stepOverrides` replaces the text of a numbered step (`"1"`…`"7"`) inside the block, escaped, keeping its number, the other steps and the worker boundary.
+- In the recommended workflow, `agents.stepOverrides` replaces the text of a numbered step (`"1"`…`"7"`) inside the block, escaped, keeping its number, the other steps and the worker boundary. Tracker instructions have no numbered steps.
 - `probe`, when declared, is named by step 4 of the block, the `backslop-task` skill and the brief; without it the block and the brief carry no probe requirement, and the skill asks for a check by hand without a command. An override of step 4 replaces the probe sentence too.
 
 ## `backslop.json`
@@ -417,6 +419,7 @@ The single owner of the field semantics is the [01 config table](01-layout.md#ba
 | `version` | the layout stamp, `X.Y.Z` |
 | `source` | where `upgrade` takes release tags from |
 | `lang` | `ru` or `en`: the language of human text |
+| `workflow` | `recommended` (also the default if absent) or `tracker`; selects installed instructions, not command checks |
 | `tools` | the selected adapters |
 | `hooks` | the harnesses whose project hook files carry backslop's agent hook records, or absent |
 | `agents.stepOverrides` | replacements of numbered steps of the managed block |
@@ -432,6 +435,7 @@ Stable, within one tagged version and across versions until an ADR changes it:
 
 | Command | Stable |
 |---|---|
+| `init --workflow recommended\|tracker` | persists the selection and updates owned instruction surfaces, or refuses on a conflict before writes |
 | `status --json` | the keys of [`status --json`](#status---json), `null` for an empty `created`, `taken`, `area`, `cost` or `order`, the ordering of `queue` and `minor`, and the exit code |
 | `readiness [--json]` | the read-only behavior, report and refusal exits, and [JSON fields and values](#readiness---json) |
 | `gates --json`, `gates --dry-run --json` | the keys of [`gates --json`](#gates---json) and the exit code |

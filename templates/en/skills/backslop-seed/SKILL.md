@@ -1,6 +1,6 @@
 ---
 name: backslop-seed
-description: "Populate the documentation skeleton after `init` — inventory the repository with evidence, ask the owner a short set of questions, then fill the glossary, backfill initial ADRs, documentation index, subsystem reference, gates in backslop.json, and task queue. Always use when asked to “populate docs”, “initialise documentation”, “create a glossary”, “describe project terms”, “write initial ADRs”, “document decisions already made”, “describe subsystems”, or “what to do after backslop init”, and when untouched templates with `[TODO]` are present in `GLOSSARY.md` or `reference/README.md`. Not for task management (`backslop-task`) or an ADR for a new decision during work (`adr` and procedure step 3)."
+description: "Populate the documentation skeleton after `init` — inventory the repository with evidence, ask the owner a short set of questions, then fill the glossary, backfill initial ADRs, documentation index, subsystem reference, gates in backslop.json, and task queue. Always use when asked to “populate docs”, “initialise documentation”, “create a glossary”, “describe project terms”, “write initial ADRs”, “document decisions already made”, “describe subsystems”, or “what to do after backslop init”, and when untouched templates with `[TODO]` are present in `GLOSSARY.md` or `reference/README.md`. Not for day-to-day task management or recording a new decision during work (`adr`)."
 ---
 
 # backslop-seed — populate the documentation skeleton
@@ -33,7 +33,7 @@ Read existing documentation — README, ARCHITECTURE, CONTRIBUTING, `docs/**`, A
 Use a survey, listing your recommendation first; word each question as *Talking to the owner* in the backslop section of AGENTS.md says. Do not ask what is visible in the repository. Usually not extractable:
 
 1. the project’s one-line purpose and its owner — for the index and ADR;
-2. who reviews changes and how — for the review gate in the procedure;
+2. existing review practices, if the project wants to document them;
 3. disputed terms: two names for one concept or an old word to retire — for the glossary;
 4. which decision candidates are true decisions and which are accidents of history; present the whole candidate list **before** writing, and let the owner choose; selection rules are in [references/adr-backfill.md](references/adr-backfill.md).
 

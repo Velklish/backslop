@@ -13,7 +13,9 @@ const HELP_EN = `backslop — a file-based backlog with an archive, ADRs, and pr
 
 Commands:
   init [--dir docs] [--prefix BS] [--cli <command>] [--lang ru|en] [--tools <CSV|none>] [--hooks <CSV|none>]
+       [--workflow recommended|tracker]
                                                       create docs, adapters, agent hooks, AGENTS.md block, and backslop.json
+                                                      recommended by default; tracker omits the recommended procedure
   new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <level>] [--hypothesis]]]
                                                       create a task (triage/ by default) or a finding for task N / N.M;
                                                       --parent without --minor is a major finding: --cost critical|major sets its Cost;

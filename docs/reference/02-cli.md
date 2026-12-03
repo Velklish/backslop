@@ -58,25 +58,28 @@ The entry point is [bin/backslop.js](../../bin/backslop.js): the first argument 
 
 Behaviour:
 
-- Lays down the skeleton; the rules of a repeated run are in [01 § Re-run init](01-layout.md#re-run-init). An existing `docs/` file is not touched, nor are the rules pair and `ROLES.md` — `migrate` redraws them. An existing `ROLES.md` that is no render and lacks the "This file belongs to backslop" paragraph is kept, and `init` warns, naming the file and asking to rename it and run `init` again, which lays backslop's file; the block and the backlog README point at that path. The process ADR is `adr-001-process.md`, or the next free number in a project with ADRs of its own.
+- Lays down the skeleton; the rules of a repeated run are in [01 § Re-run init](01-layout.md#re-run-init). Existing docs are untouched except for the three guides on an explicit workflow selection. In bare recommended mode, `init` keeps a foreign `ROLES.md` and warns. The process ADR is `adr-001-process.md`, or the next free number in a project with ADRs of its own.
+- `--workflow recommended|tracker` saves an explicit [workflow selection](01-layout.md#workflow-selection) and updates its managed instructions. Without the flag, `init` preserves the choice or defaults to `recommended` without storing a field. In `tracker` mode the tracker, gates, completion rules, hooks and documentation layout remain, without the recommended procedure.
 - Startup restoration uses the configured `cli` with bare `init`, preserving selection and pins; the [startup contract](01-layout.md#agent-startup-after-clone) explains tracked entry points and blockers.
 - The block in `AGENTS.md` and in `.gitignore` is written with the file's own line endings (CRLF stays CRLF); a new file gets LF. Adapter outputs are always LF, even from a CRLF clone of the tool.
 - `--dir` and the configured `docs` are compared normalized: `docs/`, `./docs` and `docs` are one directory.
 - An unselected adapter whose root is not a directory is skipped without a refusal, as is a removal candidate of it that goes through a symlink or is not a file.
-- `--hooks claude,cursor,codex` (any subset, or `none`) sets the `hooks` field as `--tools` sets `tools`; a repeated `init` without the flag keeps the field, and a first `init` without it selects no hooks and writes no field. `init` writes the start and stop records of each selected harness into its project hook file and removes the records of the others ([01 § Agent hook records](01-layout.md#agent-hook-records)). With hooks selected, the `AGENTS.md` block gains one sentence about the stop hook and `lint` errors after the release sentence. Without hooks the block is the same, byte for byte.
-- On a first `init` with selected hooks and no `--cli`, an own `devDependencies.backslop` entry in the project-root `package.json` selects `npx --no-install backslop` for the whole config `cli`, including the hook commands and default gate. Without it, the pinned GitHub npx default stays; a global `PATH` install is ignored. An explicit `--cli` wins, and a repeated `init` preserves the stored `cli`. A first `init` without hooks keeps the pinned default even when the dependency is declared.
+- `--hooks claude,cursor,codex` (any subset, or `none`) sets the `hooks` field as `--tools` sets `tools`; a repeated `init` without the flag keeps the field, and a first `init` without it selects no hooks and writes no field. `init` writes the start and stop records of each selected harness into its project hook file and removes the records of the others ([01 § Agent hook records](01-layout.md#agent-hook-records)). With hooks selected, the `AGENTS.md` block gains a sentence about the stop hook and `lint` errors in either workflow.
+- On a first recommended `init` with selected hooks and no `--cli`, an own `devDependencies.backslop` entry in the project-root `package.json` selects `npx --no-install backslop` for the whole config `cli`, including the hook commands and default gate. Without it, the pinned GitHub npx default stays; a global `PATH` install is ignored. Tracker init keeps the release default unless `--cli` is explicit. An explicit `--cli` wins, and a repeated `init` preserves the stored `cli`. A first `init` without hooks keeps the pinned default even when the dependency is declared.
 
 Output:
 
 - The summary line `✔ init: …`, then adapter outputs, the `AGENTS.md`, `CLAUDE.md` and `.gitignore` states, and warnings.
-- Without `probe` in the config, a line says that the block carries no probe requirement and the skill asks for a hand-made check without a command: declare the command in `probe`, or describe the probe in a section of your own outside the block — such a section survives `init`.
+- In recommended mode, without `probe` in the config a line says that the block carries no probe requirement and the skill asks for a hand-made check without a command. An explicit workflow selection also lists the guides it rewrote, if any.
 - `agent hooks: <file> written|removed, …` when a hook file was written or removed.
 - With the local form, installation diagnostics check the project first, then the nearest ancestor with `node_modules/.bin/backslop` (`backslop.cmd` on Windows), including a hoisted npm workspace installation. Version diagnostics read `node_modules/backslop/package.json` at the same level as the selected launcher; they do not borrow metadata from another level. Without a launcher, a warning says to run `npm install` before using the agent hooks, and version diagnostics still read the project's own package metadata. When the package reports an older version than the running tool, a warning names both versions and the project's declared dependency spec to update before `npm install`; with a newer installed version, it says to run `init` with that version or update `cli`. An installed version that is not X.Y.Z gets an inspection warning. The local form does not trigger the unpinned-cli warning because it does not fetch a fresh version on each run.
 - The `next:` hint names the `backslop-seed` skill only when an adapter is selected; without one it names `init --tools`; in the tool's own repository, where `--tools` is refused, it names neither.
 
 Refusals:
 
-- A `dir`/`prefix`/`cli` flag that differs from the existing config; an unknown `lang`, `tools` or `hooks` value; a project already initialized above; a stamp newer than the tool.
+- A `dir`/`prefix`/`cli` flag that differs from the existing config; an unknown `lang`, `tools`, `hooks` or `workflow` value; a project already initialized above; a stamp newer than the tool.
+- Tracker with a known incompatible CLI: inspect the [release and local CLI requirements](01-layout.md#workflow-selection). The refusal precedes all writes.
+- For an explicit workflow selection or a tracker init: an edited, foreign or linked guide, a symlink on an affected root file, or a foreign file at any currently shipped output path in a selected adapter. These refuse before any write.
 - On a first run with hooks selected and an explicit local `--cli`, or a repeated run with hooks selected and a local config `cli`, a missing `devDependencies.backslop` declaration, before the first write. Add or restore the declaration, or change the `cli`; `lint` does not check whether the local executable exists.
 - A bad prefix; a `--dir` path outside the project or with a `..` segment, by the rule of the `docs` field (`docs/../x` is refused, not shortened to `x`); a value any later run would refuse (an empty `--cli`). A flag refusal speaks the language of `--lang` or of the existing config, or English when the language is unknown; a `--cli`/`--dir` refusal by the block rule names the flag, not `backslop.json`.
 - `--tools` other than `none` in the tool's own repository (its `templates/` is the running tool's directory): self-host keeps `tools: []`, and a stand with an adapter is set up in a directory of its own.
@@ -166,6 +169,7 @@ Behaviour:
 Output:
 
 - Both path lists are indented by four spaces under their line.
+- The reminder to complete `result.md` names the approver only in recommended mode. The stub and lint checks are the same in both modes.
 - `--dry-run` prints no `✔` success line: instead, `would update links in N files` and, at the end, one line `--dry-run: nothing was written`.
 
 Refusals:
@@ -189,12 +193,12 @@ Behaviour of `fold <N>`:
 - An attachment is any file of the directory other than `task.md`, `result.md` and batch entries in `minor/`, at any depth. A file git ignores (`.gitignore`, `info/exclude`, `core.excludesFile` — `.DS_Store`, for example) is not an attachment unless git ignores the task directory itself (`git check-ignore -q --no-index -- <dir>/`): in a directory ignored whole, and outside a repository, every file counts. Attachments do not go into the draft, so `fold N` refuses while any attachment is not in `HEAD` as it is on disk: an unsaved attachment is never deleted.
 - Incoming links move to the line's anchor — together with the old anchor, because the `#context` of a vanished file means nothing on a journal line. Rewritten are links to the directory itself, `task.md`, `result.md` and batch entries, root ones included (`/docs/archive/…` resolves from the repository root, by the [link rule](03-lint.md#link-rule), and stays a root link), and links to the directory with a trailing slash. The forms are the local forms gate 1 reads: inline links and images, both badge destinations, HTML `<a href>` and reference declarations, including in a blockquote or a list item. A `%`-encoded link moves too and stays encoded; a link with a broken `%` escape is never decoded and never rewritten.
 - A batch entry leaves with its batch and gets a line of its own with the outcome `batch M`; entries go in numeric order (`1.2` before `1.10`). Anything but a file in `minor/` — a directory, a broken link — `fold` does not read; `lint` gate 5 names it. A journal with CRLF stays CRLF: appended lines take the file's line ending.
-- The acceptance procedure is four steps, one action each:
+- The recommended workflow's acceptance procedure is four steps, one action each:
   1. Run `fold N > "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. Expect the journal line in `<docs>/archive/LOG.md`, the task directory gone from the tree, and the draft in a file outside the working tree, because `git add -A` would otherwise take it into the task commit.
   2. Run `git add -A`. Expect the changes of the fold, the journal line and the removed directory, staged.
   3. Run `git reset --soft <base>`. Expect `HEAD` on `<base>` and the index still holding the whole change of the task.
   4. Run `git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. Expect one acceptance commit whose message is the draft, with the subject `<prefix>-N: <what was done>`; `--cleanup=verbatim` stops git from cleaning the message at all.
-- **Do not commit between `archive N` and `fold N`** — except in the attachment branch below. A directory committed between them gives the line that commit as its revision, and a squash before the push drops it from history. A `fixup` onto the worker's commit discards the draft, and nothing is squashed after the fold. `lint` gate 13 catches a revision that is not in the history of `HEAD` ([03. Lint gates](03-lint.md)), so `lint` runs on the final commit, before the push.
+- **With the recommended squash recipe, do not commit between `archive N` and `fold N`** — except in the attachment branch below. A directory committed between them gives the line that commit as its revision, and a squash before the push drops it from history. A `fixup` onto the worker's commit discards the draft, and nothing is squashed after the fold. In either workflow `lint` gate 13 catches a revision that is not in the history of `HEAD` ([03. Lint gates](03-lint.md)).
 - **The attachment branch.** A task directory with an attachment cannot be folded before the attachment is in `HEAD`, so the squash comes first, with the directory in the tree: `git add -A`, `git reset --soft <base>`, `git commit -m "<prefix>-N: <what was done>"`. Then `fold N > "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"` and the commit of its result: `git add -A`, `git commit --cleanup=verbatim -F "$(git rev-parse --git-dir)/BACKSLOP_DRAFT"`. The journal line names the squash commit, which holds the directory with its attachments, and `show N` lists them by path from it. The task reaches the main branch as those two commits, and nothing is squashed after the fold.
 
 Output of `fold <N>`:
@@ -208,7 +212,7 @@ Refusals of `fold <N>`:
 
 - No such task; already folded; not in the archive; a batch entry, which folds together with its batch; no `task.md`.
 - `result.md` missing, empty, or failing a [gate 5](03-lint.md#gates) predicate — a placeholder left, or no outcome word in the first paragraph or heading; the outcome refusal carries gate 5's message. (The bulk fold does not refuse on it; see [01 § Outcome words](01-layout.md#outcome-words).)
-- An attachment not in `HEAD`, or differing from it — the refusal names the files and points to the attachment branch of the acceptance procedure below, or to moving them out of the directory and linking them from `result.md`.
+- An attachment not in `HEAD`, or differing from it — the refusal names the files and asks to commit them first, or move them out of the directory and link them from `result.md`.
 - `--embed-missing` with a number; more than one number; a git failure while checking whether the task directory is tracked — before any directory is deleted.
 
 Behaviour of the bulk `fold`:
@@ -416,6 +420,7 @@ Behaviour:
 - A pin and a stamp on the latest tag give "already on vX", but not while a live file or a `gates`/`probe` command still carries a stale or suffixed pin. An old pin in a file `upgrade` cannot rewrite does not stop "already on vX"; `lint` names the manual edit for it. A `cli` form without a pin (`npx github:owner/repo`, `npx backslop`, `npx backslop@latest`) gets an exact pin even on the latest tag; "already on vX" is said only to an exact pin.
 - `--pin-only` cuts the tail: it changes only the config (the pin and the `gates` and `probe` commands) and does not rewrite prose. After a manual `migrate` and `init`, the next full `upgrade` checks the live files and moves their pins even on the same latest tag. The trial of the new version runs with `--pin-only` too.
 - Everything that depends on the format is done by the new version, so `upgrade` can run from an old one. The new version's commands run through the shell from the `cli` string as is — the same trust in `backslop.json` as `gates`.
+- The new version's `migrate` and `init` use the stored workflow, falling back to recommended if it is absent. `upgrade` never switches modes, and the same after-pin recovery applies if either command refuses on an ownership conflict.
 - The steps (`version`, `migrate`, `init`, `changelog`) run through the shell with the `gates` runner and its 10-minute ceiling: a step passes only with code 0 and no launch error, so the ceiling stops `upgrade` even when the shell survived SIGTERM and exited 0.
 
 Output: the plan (`--dry-run` stops there and writes nothing), each step, the rewritten-file count, the CHANGELOG excerpt.
@@ -424,6 +429,7 @@ Refusals:
 
 - With selected hooks and a local `cli`, a missing project-root `devDependencies.backslop` declaration — before the trial run or any write, including with `--dry-run`.
 - No source and no `npx github:` form; `--to` not in the form X.Y.Z — before the source is asked; no `--to` tag in the source; a target below the current version.
+- With tracker selected, a target at or below `v1.0.0`, including with `--pin-only` or `--dry-run`.
 - `ls-remote` or the trial run failed, or the trial printed another version than the target — the pin is untouched.
 - A failure after the pin — the refusal names how to finish: `<new cli> migrate && <new cli> init`, then `<new cli> upgrade` for the live pins. A step refusal names the step's outcome in `gates` words — the code, a signal, the ceiling or no launch — and the same recovery.
 
@@ -433,7 +439,8 @@ Behaviour:
 
 - Runs the tool's migrations whose version is above the stamp, then stamps; a project without a stamp counts as older than every migration.
 - With the stamp below the tool version, or missing, it also redraws the rules pair (`<docs>/backlog/README.md`, `<docs>/archive/README.md`), `<docs>/ROLES.md` and the header of `<docs>/archive/LOG.md` from this version's template, laying `ROLES.md` when it is missing, and leaves the journal entries as they are; the rules are in [01 § The rules pair belongs to the tool](01-layout.md#the-rules-pair-belongs-to-the-tool). A leading BOM does not count as a difference; at the tool version, neither does a difference in line endings alone.
-- At the tool version, a complete render of either language with one valid previous `cli` command in every slot is redrawn for the configured `cli`, including a switch from pinned npx to `npx --no-install backslop`. The captured command must satisfy the `cli` field's non-empty, single-line and block-value rules. Differences only in pins of the configured `cli` spec are also accepted. Line endings alone do not cause a redraw; other edits stay and are named. Journal entries are never used to detect the previous command and keep their bytes.
+- At the tool version, a complete render for the stored workflow and either language with one valid previous `cli` command in every slot is redrawn for the configured `cli`, including a switch from pinned npx to `npx --no-install backslop`. The captured command must satisfy the `cli` field's non-empty, single-line and block-value rules. Differences only in pins of the configured `cli` spec are also accepted. Line endings alone do not cause a redraw; other edits stay and are named. Journal entries are never used to detect the previous command and keep their bytes.
+- A different checkout name is recognized only inside the rendered project-name slot. All other text must match the complete render, apart from the CLI and line-ending allowances above.
 - Migrations: below v0.10.0 — the closed-task journal `<docs>/archive/LOG.md` from the template; below v0.12.0 — deleting an untouched copy of `<docs>/ROADMAP.md` together with its two lines in `<docs>/README.md` ([01 § ROADMAP.md is not part of the layout](01-layout.md#roadmapmd-is-not-part-of-the-layout)). The journal migration creates an empty file and deletes no archive directory: folding what has accumulated is a separate `fold`, not a side effect of an upgrade.
 - `init` and `migrate` refuse when the stamp is newer than themselves: a downgrade is not supported.
 
@@ -442,8 +449,10 @@ Output: the paths it rewrote or deleted, the files it kept and why, the stamp ch
 Refusals:
 
 - A stamp newer than the tool.
+- A known incompatible CLI for tracker mode, as with [`init`](#init).
 - An uncommitted edit of a rules-pair file, of `ROLES.md` or of the journal `LOG.md` that would be redrawn — before the first write, with `--dry-run` too, the stamp untouched. The refusal for the journal has its own wording: its entries stay and only an edit of the header would be erased. The v0.12.0 migration refuses the same way on an uncommitted edit of `<docs>/ROADMAP.md` or `<docs>/README.md` that it would delete or edit — before the first write of the whole run, with `--dry-run` too. An untracked file counts as an edit, whatever `status.showUntrackedFiles` says; an ignored one is not asked about. A pin move alone is not an edit (CRLF in a checkout under `core.autocrlf` included).
 - A `ROLES.md` of the project's own — no render of either language and no "This file belongs to backslop" paragraph — before the first write, with `--dry-run` too, with git or without; the refusal names the file and asks to rename it and fix the links to it.
+- In tracker mode, a symlink on a guide path, or a guide that would be replaced but lacks the backslop ownership paragraph, is refused before writes.
 - A git failure other than "no repository" and "git is not installed" — before the first write.
 
 ### changelog

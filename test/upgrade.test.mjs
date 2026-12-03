@@ -59,32 +59,57 @@ const config = (root) => JSON.parse(read(root, 'backslop.json'));
 // A copy of the rules of a project on the previous version: one line differs from this template.
 const staleRules = (text) => text.replace(/^(?!#)\S.*$/m, 'The tracker of the previous version.');
 
-for (const lang of ['ru', 'en']) {
-  test(`upgrade: existing ${lang} choice survives migration and init with localized docs and output`, () => {
+for (const [lang, workflow] of [['ru', undefined], ['en', undefined], ['en', 'recommended'], ['ru', 'tracker']]) {
+  test(`upgrade: ${lang}, ${workflow ?? 'legacy'} choice survives migration and init with localized output`, () => {
     const root = makeProject();
-    const src = releasesRepo(['v0.1.0', `v${TOOL_VERSION}`]);
-    const shim = npxShim();
+    const tracker = workflow === 'tracker';
+    const release = tracker ? changelogTool() : null;
+    const target = tracker ? '1.1.0' : TOOL_VERSION;
+    if (release) put(release, 'package.json', JSON.stringify({ ...JSON.parse(read(release, 'package.json')), version: target }));
+    const src = releasesRepo(['v0.1.0', `v${target}`]);
+    const shim = npxShim('', release ? path.join(release, 'bin', 'backslop.js') : BIN);
     try {
-      setConfig(root, { lang, cli: 'npx github:me/proj#v0.1.0', source: src });
-      assert.equal(cli(root, ['init']).code, 0);
+      const guides = ['docs/backlog/README.md', 'docs/archive/README.md', 'docs/ROLES.md'];
+      const oldCli = 'npx github:me/proj#v0.1.0';
+      setConfig(root, { lang, cli: tracker ? 'development-cli' : oldCli, source: src });
+      const options = workflow ? ['--workflow', workflow, '--tools', 'codex'] : [];
+      if (workflow) for (const rel of ['docs/README.md', ...guides]) rmSync(path.join(root, rel), { force: true });
+      const init = cli(root, ['init', ...options]);
+      assert.equal(init.code, 0, init.err);
       const preserved = read(root, 'docs/GLOSSARY.md');
-      setConfig(root, { version: '0.1.0' });
+      setConfig(root, { version: '0.1.0', cli: oldCli });
       gitAll(root);
-      const r = cli(root, ['upgrade'], { env: { PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
+      const env = { PATH: `${shim}${path.delimiter}${process.env.PATH}` };
+      if (tracker) {
+        const old = cli(root, ['upgrade', '--pin-only', '--to', '0.1.0'], { env });
+        assert.equal(old.code, 1);
+        assert.match(old.err, ruRe('v{target} does not support tracker workflow; upgrade to a release newer than v{last}',
+          { target: '0.1.0', last: '1.0.0' }));
+        assert.equal(run(root, ['status', '--porcelain']).stdout, '');
+      }
+      const r = cli(root, ['upgrade'], { env });
       assert.equal(r.code, 0, r.err);
       assert.equal(config(root).lang, lang);
-      assert.equal(config(root).version, TOOL_VERSION);
+      assert.equal(config(root).workflow, workflow);
+      assert.equal(config(root).version, target);
       assert.equal(read(root, 'docs/GLOSSARY.md'), preserved);
       const vars = { cli: config(root).cli, prefix: 'BS', project: path.basename(root) };
-      for (const rel of ['docs/backlog/README.md', 'docs/archive/README.md', 'docs/ROLES.md']) {
-        assert.equal(read(root, rel), renderTemplate(lang === 'en' ? `en/${rel}` : rel, vars), rel);
+      for (const rel of guides) {
+        const mode = workflow === 'tracker' && !rel.includes('/archive/') ? 'tracker/' : '';
+        assert.equal(read(root, rel), renderTemplate(`${lang === 'en' ? 'en/' : ''}${mode}${rel}`, vars), rel);
       }
       for (const rel of ['AGENTS.md', 'docs/archive/LOG.md']) {
         assert.equal(/\p{Script=Cyrillic}/u.test(read(root, rel)), lang === 'ru', rel);
       }
       if (lang === 'en') assert.doesNotMatch(r.out + r.err, /\p{Script=Cyrillic}/u);
       else assert.match(r.out, ruRe('init: {docs}/ (prefix {prefix}), files created {created}, left unchanged {skipped}'));
-    } finally { cleanup(root); cleanup(src); cleanup(shim); }
+      if (workflow) {
+        assert.equal(existsSync(path.join(root, '.agents/skills/backslop-task/SKILL.md')), workflow === 'recommended');
+        assert.ok(existsSync(path.join(root, '.agents/skills/backslop-seed/SKILL.md')));
+        const check = cli(root, ['lint', '--require-adapter', 'codex']);
+        assert.equal(check.code, 0, check.err);
+      }
+    } finally { cleanup(root); cleanup(src); cleanup(shim); if (release) cleanup(release); }
   });
 }
 

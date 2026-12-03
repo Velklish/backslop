@@ -357,7 +357,7 @@ test('init: the block tells a worker to commit, names the triage commit and the 
       ruLineRe('agents-section.md', 'a separate commit with the subject', { prefix: 'BS' }),
       ruLineRe('agents-section.md', 'Worker boundaries:', { prefix: 'BS' }), new RegExp(`${RU.parserWords.closed} —`)],
     ['en', /^4\. .*Commit to your branch with the `BS-N:` prefix before reporting; nothing stays uncommitted\./m,
-      /^7\. .*a separate commit with the subject `BS: triage after BS-N`.*`[^`]+ lint` is green on the final commit; then push\.$/m,
+      /^7\. .*a separate commit with the subject `BS: triage after BS-N`.*`[^`]+ lint` is green on the final commit; then push\. Before removing either the worktree or branch/m,
       /^Worker boundaries: .*only with `[^`]+ new`; never edit, move or archive an existing task file \(no `mv`, no `archive`\); do not touch `docs\/archive\/`;/m, /closed —/],
   ]) {
     const root = emptyRepo();

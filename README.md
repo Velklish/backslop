@@ -6,7 +6,7 @@ backslop keeps tasks, architectural decisions, and project documentation next to
 
 It is for developers working across agent sessions, tools, and models who need to assess the outcome behind an agent's claim that work is done. It also preserves current project knowledge: reference, ADRs, and a glossary are valuable even without task tracking.
 
-The [product purpose and principles](docs/PRODUCT.md) guide backslop: data lives alongside code in ordinary files readable and editable without a special UI; data and tools remain useful across agents; and individual tools should be usable without adopting the complete workflow. The last principle is a direction, not a claim that the current bundled setup offers independently installable tools or documentation-only setup.
+The [product purpose and principles](docs/PRODUCT.md) guide backslop: data lives alongside code in ordinary files readable and editable without a special UI; data and tools remain useful across agents; and you can use the tracker without adopting the complete workflow. A documentation-only installation is not available.
 
 The goal is to make unresolved criteria, missing checks, limitations, and workarounds visible by default, with completion conditions enforced only when explicitly enabled by a project. This is product direction, not a description of every current gate. Structural checks cannot determine whether an outcome is true; a person or agent must judge the evidence.
 
@@ -52,11 +52,19 @@ npx github:Velklish/backslop#v1.0.0 mv 1 active
 
 For an existing project, use the command in its `backslop.json` → `cli` field. The examples above use the current release; the saved command keeps everyone on the version chosen for that project.
 
+### Choose a workflow
+
+Bare `init` installs the recommended workflow unless the project already chose otherwise. Add `--workflow tracker` on a fresh install, or run `<cli> init --workflow tracker` in an existing project to keep task tracking without the recommended roles, review cadence or commit strategy. Run `<cli> init --workflow recommended` to restore them. The choice is saved in `backslop.json` and preserved by bare `init` and `upgrade`.
+
+Tracker mode requires the first release after `v1.0.0` or later. Upgrade an older or unpinned CLI before switching. When developing the tool locally before that release, use an explicit `--cli` on a fresh install that invokes your workflow-aware checkout. `init` does not execute local wrappers to check their version.
+
+Switching updates the managed block and untouched backslop guides, removes only tool-owned adapter outputs that no longer apply, and keeps tasks, archive records, hooks, and gates. It refuses to overwrite an edited guide or a foreign file at a shipped skill path of a selected adapter. Keep your own instructions outside the backslop block and guides. See the [switching rules](docs/reference/01-layout.md#workflow-selection).
+
 ## Use it with an agent
 
 With an adapter installed, ask your agent to **"populate docs using backslop"**. The `backslop-seed` skill inspects the repository, asks about decisions it cannot establish from the code, and fills the glossary and initial ADRs. It builds a reference index and queues tasks for the detailed sections.
 
-The adapters install these skills:
+Selected adapters install `backslop-seed` in either mode and the remaining skills below only with the recommended workflow:
 
 | Skill | Use it to |
 |---|---|
@@ -85,7 +93,7 @@ docs/backlog/
   minor/      Small findings and hypotheses to handle together
 ```
 
-The workflow separates implementation from acceptance:
+The recommended workflow separates implementation from acceptance:
 
 1. **Define and start the task.** Fill in the task file, place it in the queue, and move it to `active/` when work begins.
 2. **Implement and verify.** Update the code and documentation, run the configured gates, and commit the work on its branch.
@@ -93,7 +101,7 @@ The workflow separates implementation from acceptance:
 
 Before folding, use `readiness N` to inspect recorded support and gaps without running checks. Gaps are reported by default; only explicitly enabled [`completionRules`](docs/reference/01-layout.md#completion-rules) can add a refusal to a single completed fold. Recorded support is not independent verification.
 
-One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. Follow the [acceptance recipe](docs/reference/02-cli.md#fold) when folding: the draft and commit order are what preserve the task body, and attachments require an extra commit. Use `show N` to read a folded task later.
+One agent can perform both roles in order. In parallel work, workers implement and report; the approver manages existing task files and closes tasks. In tracker mode, your project decides who does that work, and folding is still optional. In either mode, follow the [fold requirements](docs/reference/02-cli.md#fold) to keep the draft, body revision and attachments retrievable with `show N`.
 
 Task cards can state observable outcome criteria with stable local references such as `C1`. The result responds to each with a supported claim and evidence, an unmet outcome or an unverified outcome and explanation, and records unresolved gaps and their effect. Missing information is unknown, not success. External tasks retain their complete source statement and identifier or link in the card. Existing records remain readable without migration; see the [format](docs/reference/01-layout.md#task-file).
 
@@ -102,12 +110,12 @@ Task cards can state observable outcome criteria with stable local references su
 With the default `docs` directory:
 
 ```text
-backslop.json       CLI version, language, adapters, hooks, and verification commands
-AGENTS.md           Managed workflow instructions alongside your own instructions
+backslop.json       CLI version, language, workflow, adapters, hooks, and verification commands
+AGENTS.md           Managed instructions alongside your own instructions
 docs/
   README.md         Documentation index
   GLOSSARY.md       Project terminology
-  ROLES.md          Worker, approver, and owner responsibilities
+  ROLES.md          How responsibilities are assigned in the selected workflow
   adr/              Architectural decision records
   reference/        Subsystem documentation
   backlog/          Open tasks and operating rules
@@ -161,7 +169,7 @@ The start hook records the initial state. The stop hook reports lint errors in c
 <details>
 <summary>Using a local npm dependency for hooks</summary>
 
-On a first `init` with hooks enabled, a project-root `devDependencies.backslop` declaration selects `npx --no-install backslop` unless you pass `--cli`. Run `npm install` after cloning. Without the declaration, a fresh checkout has no local backslop installation from `package.json`, so `init` keeps the pinned GitHub command.
+On a first recommended `init` with hooks enabled, a project-root `devDependencies.backslop` declaration selects `npx --no-install backslop` unless you pass `--cli`. Run `npm install` after cloning. Without the declaration, a fresh checkout has no local backslop installation from `package.json`, so recommended `init` keeps the pinned GitHub command. Tracker mode requires explicitly selecting the local CLI; otherwise, it uses the release pin.
 
 Installation checks look in the project first, then the nearest ancestor with `node_modules/.bin/backslop`, including hoisted npm workspace installations. Repeated `init` preserves the saved command. If you remove the dependency declaration while using local hooks, restore it or change `cli` in the config before running `init` again. See [local command selection and diagnostics](docs/reference/02-cli.md#init).
 

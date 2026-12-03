@@ -27,6 +27,8 @@ A check that a project can turn off or postpone does not close this gap, because
 
 ## Decision
 
+The writing skills and mandatory writer passes below belong to the [recommended workflow](adr-060-workflow-selection.md). The structural checks and separately selected hooks also apply without it.
+
 1. **The checks live in `lint`.** `init` already writes `lint` as the project's gate, so the documentation checks reach every project through `upgrade` with no configuration change. A project does not add a command.
 2. **The checks are strict for every project.** Ordinary `lint` has no baseline of existing violations, no opt-in flag and no warning period. A project whose documentation breaks a rule turns red on upgrade and clears the violations in its own migration task; `lint` lists every one of them. The session observation in Decision 11 changes only what the stop hook reports.
 3. **Project documentation is the set that carries no task records:** root `README*.md`; every `.md` under `<docs>/` except `<docs>/backlog/` and `<docs>/archive/`, ADRs included; the unreleased section of `CHANGELOG.md`. Released changelog sections are history: the pin check skips the changelog file altogether, and the documentation checks skip its released sections. The checks read this set and nothing else.

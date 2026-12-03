@@ -68,6 +68,7 @@ export const messages = {
   'archive: {id} — files with updated links {changed}': 'archive: {id} — файлов с поправленными ссылками {changed}',
   'documentation touched by {id} — copy what belongs into “Documentation in the same pass”:': 'доки, которых коснулся ход {id} — скопируй нужное в «Доки тем же ходом»:',
   'complete {resultFile}: outcome and result belong to the approver; lint fails until then': 'допиши {resultFile}: исход и результат — ход approver\'а, без него lint красный',
+  'complete {resultFile} with the outcome and result; lint fails until then': 'допиши в {resultFile} исход и результат; без них lint не пройдёт',
   'then fold the directory into a journal line: {cli} fold {id}': 'потом сверни каталог в строку журнала: {cli} fold {id}',
   '--range cannot be combined with --into: the batch accounts for the touched docs': '--range с --into не сочетается: доки хода считает пачка',
   '{id} is not in minor/ ({rel}): --into closes minor entries by batch only; merge cards with {cli} archive N and a “merged into …” outcome in result.md': '{id} не в minor/ ({rel}): --into закрывает пачкой только minor-записи; слияние карточек — {cli} archive N с исходом «слита в …» в result.md',
@@ -166,14 +167,14 @@ export const messages = {
   '{id} sits in {status}/ — folding closes an archived task: run {cli} archive {id} first': '{id} лежит в {status}/ — сворачивается закрытая задача: сначала {cli} archive {id}',
   '{id} is an entry of batch {into}: it folds together with its batch': '{id} — запись пачки {into}: она сворачивается вместе с пачкой',
   '{dirRel}: task.md is missing — there is no definition to send into git': '{dirRel}: нет task.md — постановки, которая уехала бы в git',
-  '{dirRel}: result.md is missing — the approver writes the result; without it folding erases the task without an outcome': '{dirRel}: нет result.md — результат дописывает approver, без него свёртка стирает задачу без исхода',
+  '{dirRel}: result.md is missing — write the result so folding does not erase the task without an outcome': '{dirRel}: нет result.md — запиши результат, чтобы свёртка не стёрла задачу без исхода',
   '{dirRel}/result.md is empty: folding carries the body into git, and an empty result goes with it': '{dirRel}/result.md пуст: свёртка уносит тело в git, и пустой результат уносится вместе с ним',
   '{dirRel}/result.md is still a stub: it contains [TODO] — write the outcome and the verification': '{dirRel}/result.md остался заглушкой: в нём [TODO] — допиши исход и проверки',
   '{dirRel}: there is no git repository — history cannot be read{detail}, and bulk folding does not print bodies: deleting the directory would have no backing. Create a repository, or fold one task at a time: {cli} fold {id}': '{dirRel}: репозитория git нет — в историю посмотреть нечем{detail}, а массовая свёртка тел не печатает: удалять каталог было бы нечем страховать. Заведи репозиторий или сворачивай по одной: {cli} fold {id}',
   '{dirRel}: the directory is not committed ({detail}) — history holds a different revision, and the recorded revision would promise text it does not contain. Commit the directory and retry, or fold this task alone: {cli} fold {id}': '{dirRel}: каталог не закоммичен ({detail}) — в истории лежит другая редакция, и записанная ревизия обещала бы текст, которого в ней нет. Закоммить каталог и повтори, либо сверни задачу поодиночке: {cli} fold {id}',
   '{detail}: the directory files cannot be checked against revision {at} — git hash-object: {cause}. Deleting the directory without checking the body against history has no backing: restore the files in the working tree and retry, or fold this task alone: {cli} fold {id}': '{detail}: файлы каталога не сверить с ревизией {at} — git hash-object: {cause}. Удалять каталог, не сверив тело с историей, нечем страховать: верни файлы в рабочее дерево и повтори, либо сверни задачу поодиночке: {cli} fold {id}',
   '{detail}: the file differs from its revision {at} although git status reports the directory clean ({flag}) — the recorded revision would promise text it does not contain. Commit the file and retry, or fold this task alone: {cli} fold {id}': '{detail}: файл расходится со своей редакцией в {at}, хотя git status считает каталог чистым ({flag}) — записанная ревизия обещала бы текст, которого в ней нет. Закоммить файл и повтори, либо сверни задачу поодиночке: {cli} fold {id}',
-  '{dirRel}: attachments are not saved in git history, and folding would delete them with the directory: {unsaved}. Save them first as the attachment branch of step 5 in AGENTS.md says, or move the files out of the directory and link them from result.md, then fold again': '{dirRel}: вложения не сохранены в истории git, и свёртка удалила бы их вместе с каталогом: {unsaved}. Сохрани их сначала по ветке про вложения из шага 5 в AGENTS.md либо вынеси файлы из каталога, сошлись на них из result.md и свёртывай снова',
+  '{dirRel}: attachments are not saved in git history, and folding would delete them with the directory: {unsaved}. Commit the attachments first or move them out of the directory and link them from result.md, then fold again': '{dirRel}: вложения не сохранены в истории git, и свёртка удалила бы их вместе с каталогом: {unsaved}. Сначала закоммить вложения либо вынеси их из каталога и сошлись на них из result.md, затем повтори свёртку',
   'Folded into the {anchor} line. The task body is below: it is no longer in the tree, and this message is its only storage.': 'Свёрнута в строку {anchor}. Тело задачи — ниже: в дереве его больше нет, и это сообщение — его единственное хранилище.',
   'Folded into the {anchor} line. The task body is below as a copy: the journal line names revision {rev}, and {cli} show {id} reads it from there.': 'Свёрнута в строку {anchor}. Тело задачи — ниже, копией: строка журнала называет ревизию {rev}, и {cli} show {id} достаёт его оттуда.',
   'fold the archive into the journal: {entries} tasks': 'свёртка архива в журнал: задач {entries}',
@@ -265,6 +266,18 @@ export const messages = {
   'next: {cli} lint validates the layout; an adapter installs the skills, including the one that populates docs: {cli} init --tools claude|cursor|codex; update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; скиллы, и с ними наполнение docs, ставит adapter: {cli} init --tools claude|cursor|codex; обновление — {cli} upgrade',
   '--tools “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--tools «{raw}»: claude, cursor, codex через запятую или none',
   '--hooks “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--hooks «{raw}»: claude, cursor, codex через запятую или none',
+  '{config}: workflow must be recommended or tracker': '{config}: workflow должен быть recommended или tracker',
+  'tracker workflow needs an exact release pin newer than v{last}; run {cli} upgrade first': 'для tracker нужен точный пин на выпуск новее v{last}; сначала запусти {cli} upgrade',
+  '{cli} is pinned to v{pin}, which does not support tracker workflow. Upgrade the pin first to a release newer than v{last}, or explicitly configure a workflow-aware local CLI (--cli for a fresh init)': '{cli} закреплён на v{pin}, где нет режима tracker. Сначала обнови пин на выпуск новее v{last} или явно укажи локальную команду, которая поддерживает tracker (--cli при первой установке)',
+  'this checkout reports v{version}; generate a tracker layout with the configured release newer than v{last} ({cli}), or explicitly configure a workflow-aware local CLI': 'эта рабочая копия сообщает v{version}; создай раскладку tracker настроенным выпуском новее v{last} ({cli}) или явно укажи локальную команду с поддержкой tracker',
+  '{cli} resolves to package version v{installed}; upgrade the installed backslop to a release newer than v{last} before using tracker workflow, or explicitly configure a workflow-aware local CLI': '{cli} использует пакет v{installed}; перед включением tracker обнови установленный backslop до выпуска новее v{last} или явно укажи локальную команду с поддержкой tracker',
+  'v{target} does not support tracker workflow; upgrade to a release newer than v{last}': 'в v{target} нет режима tracker; обновись до выпуска новее v{last}',
+  '--workflow “{workflow}”: expected recommended or tracker': '--workflow «{workflow}»: ожидается recommended или tracker',
+  '{out}: workflow instructions cannot be written through symlink {link}': '{out}: инструкции нельзя записать через символическую ссылку {link}',
+  '{out}: not an untouched workflow guide — preserve or move your edits outside the guide, then run {cli} init --workflow {workflow}': '{out}: руководство не совпадает с шаблоном — сохрани или перенеси правки за пределы руководства, затем запусти {cli} init --workflow {workflow}',
+  '{out}: not a backslop-owned workflow guide — migrate will not overwrite it; move it and fix its links before retrying': '{out}: руководство не принадлежит backslop — migrate его не перезапишет; перенеси файл, поправь ссылки и повтори команду',
+  '{outRel}: foreign adapter output — rename it before applying the workflow selection': '{outRel}: файл не принадлежит backslop — переименуй его перед применением выбранного процесса',
+  'workflow guides rewritten: {files}': 'руководства перезаписаны: {files}',
   'agent hooks: {states}': 'хуки агента: {states}',
   'not needed': 'не нужен',
   '# no adapters selected — nothing is generated': '# adapters не выбраны — generated outputs не создаются',
@@ -375,7 +388,7 @@ export const messages = {
   'line {line}: “{text}” names another ADR, which marks a chain; {fold}': 'строка {line}: «{text}» называет другой ADR — это цепочка; {fold}',
   'line {line}: the Status cell “{cell}” of {adr} differs from its status line “{status}” — write the word of the file': 'строка {line}: ячейка «Статус» у {adr} — «{cell}», а в строке статуса файла — «{status}»; впиши слово из файла',
   'line {line}: {adr} is listed again (first at line {prev}) — keep one row per ADR': 'строка {line}: {adr} указан повторно (впервые в строке {prev}) — у ADR одна строка',
-  'finding {id} sits in triage/ while task {parentId} is closed — triage it (approver)': 'находка {id} лежит в triage/, а задача {parentId} закрыта — разбери её (approver)',
+  'finding {id} sits in triage/ while task {parentId} is closed — triage it': 'находка {id} лежит в triage/, а задача {parentId} закрыта — разбери её',
   '“{field}” names {named}, but the file name has the number {number} — fix the field or the file name': '«{field}» называет {named}, а в имени файла номер {number} — поправь поле или имя файла',
   'line {line}: “/quote” closes no quote block': 'строка {line}: «/quote» не закрывает ни одного блока цитаты',
   'line {line}: the quote marker does not parse': 'строка {line}: маркер цитаты не разбирается',
@@ -724,7 +737,9 @@ export const help = (version) => `backslop — бэклог для слопа: �
 
 Команды:
   init [--dir docs] [--prefix BS] [--cli <команда>] [--lang ru|en] [--tools <CSV|none>] [--hooks <CSV|none>]
+       [--workflow recommended|tracker]
                                                       разложить скелет docs, adapters, хуки агента, блок в AGENTS.md, backslop.json
+                                                      по умолчанию recommended; tracker не устанавливает рекомендуемый процесс
   new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <уровень>] [--hypothesis]]]
                                                       завести задачу (по умолчанию в triage/) или находку задачи N / N.M;
                                                       --parent без --minor — major-находка: --cost critical|major задаёт её «Цену»;
