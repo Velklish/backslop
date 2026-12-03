@@ -54,6 +54,13 @@ for (const lang of ['en', 'ru']) {
       const seed = read(root, `${base}/backslop-seed/SKILL.md`);
       assert.match(seed, /references\/inventory\.md/);
       assert.match(seed, /seed --scan/);
+      assert.match(seed, /references\/adr-backfill\.md/);
+      const backfill = read(root, `${base}/backslop-seed/references/adr-backfill.md`);
+      const noFiling = lang === 'en' ? /report the open question.*without filing a task/ : /\u0441\u043e\u043e\u0431\u0449\u0438 .*\u043d\u0435 \u0441\u043e\u0437\u0434\u0430\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0443/;
+      const tracking = lang === 'en' ? /With tracking enabled, file the question in `triage\/`/ : /\u0415\u0441\u043b\u0438 .*\u0432\u043a\u043b\u044e\u0447\u0451\u043d, .* `triage\/`/;
+      const openQuestion = backfill.split('\n').find((line) => line.includes('`docs-only`'));
+      assert.match(openQuestion ?? '', noFiling);
+      assert.match(openQuestion ?? '', tracking);
       const writer = read(root, `${base}/backslop-writer/SKILL.md`);
       assert.match(writer, /writer\.style/);
       assert.match(writer, /backslop-techdoc/);
@@ -124,6 +131,13 @@ for (const lang of ['en', 'ru']) {
     assert.doesNotMatch(writer, /--parent|\bFiled as\b|result\.md|backslop-task/);
   });
 }
+
+test('writer layout reference separates recommended filing from docs-only reporting', () => {
+  const layout = read(REPO, 'docs/reference/01-layout.md');
+  assert.match(layout, /^In the recommended workflow, `backslop-writer` .*It files every finding by severity:/m);
+  assert.match(layout, /^In `docs-only`, `backslop-writer` .*standalone report without a task result or tracker filings/m);
+  assert.match(layout, /The `tracker` workflow does not install `backslop-writer`/);
+});
 
 test('docs-only task commands refuse without task data; ADR and inventory still work', (t) => {
   const root = stand(t);

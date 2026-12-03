@@ -66,7 +66,7 @@ Switching updates the managed block and untouched backslop guides, removes only 
 
 ### Documentation without task tracking
 
-On a fresh setup, run `<cli> init --workflow docs-only` (add `--tools codex`, `claude` or `cursor` to install agent guidance). This creates the documentation index, ADR skeleton, reference index and glossary, without a backlog, archive or task roles. Use `<cli> seed --scan` for candidates, `<cli> adr <slug>` to record a decision, and `<cli> lint` to check links, ADRs and live quotes. [Walk through seeding and reviewing the docs](docs/reference/02-cli.md#documentation-only-walkthrough); the agent reports findings without opening tasks.
+On a fresh setup, run `<cli> init --workflow docs-only` (add `--tools codex`, `claude` or `cursor` to install agent guidance). This creates the documentation index, ADR skeleton, reference index and glossary, without a backlog, archive or task roles. Use `<cli> seed --scan` for candidates, `<cli> adr <slug>` to record a decision, and `<cli> lint` to check links, ADRs and live quotes. [Walk through seeding and reviewing the docs](docs/reference/02-cli.md#documentation-only-walkthrough); the agent reports findings and open decision questions without opening tasks.
 
 To add task tracking later, run `<cli> init --workflow tracker` (or `--workflow recommended` for the full procedure). The authored docs stay in place. `docs-only` is not a way to disable an existing tracker: `init` refuses without modifying it, even if it is empty.
 

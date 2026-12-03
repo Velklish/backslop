@@ -22,7 +22,7 @@ Read in phases 2–3 of the `backslop-seed` skill. The first ADR, about the proc
 ## Do not
 
 - Do not invent a past rationale: if the decision changed after it was taken, record the decision that governs now, in one ADR per question: the earlier choice and the date it changed go into Context, not into a second ADR or a “superseded” status. Rewrite an existing ADR for the question in place.
-- Do not create an ADR for a future decision from this skill — an open question becomes a file in `triage/`, and an ADR appears once the decision is accepted.
+- Do not create an ADR for a future decision from this skill. In `docs-only`, report the open question and its next step to the owner without filing a task. With tracking enabled, file the question in `triage/`. Write the ADR once the decision is accepted.
 
 ## ADRs in another format
 
