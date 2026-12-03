@@ -427,27 +427,45 @@ for (const workflow of ['tracker', 'docs-only']) {
   test(`${workflow}: unsupported direct npx forms are refused without writes or execution`, (t) => {
     const root = stand(t);
     const unsupported = /does not support this npx CLI form/;
+    const launchers = ['npx.cmd', 'NPX', 'npx.exe', 'npx.bat', 'npx.ps1', 'npx.com', './tools/npx',
+      'C:npx.cmd', '"C:\\Program Files\\nodejs\\NPX.CMD"', "'/opt/Node Tools/npx'"];
     for (const command of ["npx 'github:example/project#v1.0.0'", 'npx --yes "backslop@latest"',
-      '"npx" backslop@1.0.0', 'npx --loglevel="warn" backslop@1.1.0', 'npx backslop@next']) {
+      '"npx" backslop@1.0.0', 'npx --loglevel="warn" backslop@1.1.0', 'npx backslop@next',
+      ...launchers.map((launcher) => `${launcher} backslop@1.0.0`)]) {
       const r = cli(root, ['init', '--workflow', workflow, '--cli', command]);
       assert.equal(r.code, 1, command);
       assert.match(r.err, unsupported);
       assert.deepEqual(readdirSync(root), ['.git']);
     }
-    const wrapper = 'node "./unavailable local wrapper.js"';
+    const wrapper = 'node "./tools/npx.js"';
     pass(root, 'init', '--workflow', workflow, '--cli', wrapper);
     assert.equal(config(root).cli, wrapper);
     pass(root, 'lint');
-    save(root, { ...config(root), cli: 'npx "github:example/project#v1.0.0"' });
-    gitAll(root);
-    for (const args of [['init'], ['migrate'], ['lint'], ['upgrade', '--dry-run']]) {
-      const r = cli(root, args);
-      assert.equal(r.code, 1, args.join(' '));
-      assert.match(r.err, unsupported);
-      assert.equal(run(root, ['status', '--porcelain']).stdout, '');
+    for (const command of ['npx "github:example/project#v1.0.0"', 'npx.cmd backslop@1.0.0']) {
+      save(root, { ...config(root), cli: command });
+      gitAll(root);
+      for (const args of [['init'], ['migrate'], ['lint'], ['upgrade', '--dry-run']]) {
+        const r = cli(root, args);
+        assert.equal(r.code, 1, `${command}: ${args.join(' ')}`);
+        assert.match(r.err, unsupported);
+        assert.equal(run(root, ['status', '--porcelain']).stdout, '');
+      }
     }
   });
 }
+
+test('both optional workflows accept supported bare npx forms; recommended keeps an alternate launcher', (t) => {
+  const tool = consumerTool(t, '1.1.0');
+  const pins = ['npx github:example/project#v1.1.0', 'npx --yes backslop@1.1.0', 'npx --no-install backslop'];
+  const choices = ['tracker', 'docs-only'].flatMap((workflow) => pins.map((pin) => [workflow, pin]));
+  for (const [workflow, command] of [...choices, ['recommended', 'npx.cmd backslop@1.0.0']]) {
+    const root = stand(t);
+    const r = toolCli(tool, ['init', '--workflow', workflow, '--cli', command], { cwd: root });
+    assert.equal(r.code, 0, `${workflow}: ${command}: ${r.err}`);
+    assert.equal(config(root).cli, command);
+    assert.equal(config(root).workflow, workflow);
+  }
+});
 
 test('a renamed checkout recognizes only the former project-name slot during repair, switch and migrate', (t) => {
   const original = stand(t);
