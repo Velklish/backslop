@@ -2,14 +2,14 @@
 
 - **Scope:** [CLI behavior](../../reference/02-cli.md) and [orchestrator contract](../../reference/05-orchestrator-contract.md)
 - **Created:** 2026-10-28
-- **Dependencies:** [BS-258 — Outcome criteria and gaps](BS-258-task-outcome-criteria.md)
+- **Dependencies:** [BS-258 — Outcome criteria and gaps](../BS-258-task-outcome-criteria/task.md)
 - **Cost:** —
 - **Previous order:** 30
 - **Taken:** 2026-12-03
 
 ## Context
 
-The owner selected project-defined completion rules: show missing evidence and gaps by default, and refuse completion only for conditions the project explicitly enables. The outcome/result model is defined by [BS-258](BS-258-task-outcome-criteria.md).
+The owner selected project-defined completion rules: show missing evidence and gaps by default, and refuse completion only for conditions the project explicitly enables. The outcome/result model is defined by [BS-258](../BS-258-task-outcome-criteria/task.md).
 
 Today [fold preparation](../../../lib/fold.js) checks the result text, outcome and Git preservation conditions. The [gates runner](../../../lib/gates.js) runs configured commands separately. These existing safeguards must not be mistaken for semantic acceptance or removed by the new policy behavior.
 

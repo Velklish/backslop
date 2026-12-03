@@ -2,7 +2,7 @@
 
 - **Scope:** [Documentation layout](../../reference/01-layout.md), [seed CLI](../../reference/02-cli.md) and [lint](../../reference/03-lint.md)
 - **Created:** 2026-10-28
-- **Dependencies:** [BS-260 — Optional workflow](BS-260-optional-workflow.md)
+- **Dependencies:** [BS-260 — Optional workflow](../BS-260-optional-workflow/task.md)
 - **Cost:** —
 - **Previous order:** 50
 - **Taken:** 2026-12-03
@@ -15,7 +15,7 @@ The current [init implementation](../../../lib/init.js) prepares both documentat
 
 ## Work to do
 
-- Provide an explicitly selectable documentation-only setup using the separation established by [BS-260](BS-260-optional-workflow.md).
+- Provide an explicitly selectable documentation-only setup using the separation established by [BS-260](../BS-260-optional-workflow/task.md).
 - Support creating and maintaining ADRs, glossary and subsystem reference, documentation seeding, link checks and currency review without creating a backlog, archive or task-role process.
 - Make documentation lint check the selected documentation contract; absence of a tracker in this mode is not an error, while broken links and malformed selected documentation still fail.
 - Adapt seed/writer guidance so a project without task tracking can receive a readable report of documentation gaps and findings without a fake task or mandatory filing. Preserve the existing filing behavior when tracking is enabled.

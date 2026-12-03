@@ -2,7 +2,7 @@
 
 - **Scope:** [Task and result formats](../../reference/01-layout.md)
 - **Created:** 2026-10-28
-- **Dependencies:** [BS-257 — Purpose and principles](BS-257-project-purpose-and-principles.md)
+- **Dependencies:** [BS-257 — Purpose and principles](../BS-257-project-purpose-and-principles/task.md)
 - **Cost:** —
 - **Previous order:** 20
 - **Taken:** 2026-12-03
@@ -26,7 +26,7 @@ The [task skill](../../../templates/en/skills/backslop-task/SKILL.md) already as
 ## Out of scope
 
 - Automatically proving semantic correctness, mandatory independent review or a new command-execution evidence store.
-- Blocking completion based on new project policies; that is [BS-259 — Project completion rules](BS-259-project-completion-rules.md).
+- Blocking completion based on new project policies; that is [BS-259 — Project completion rules](../BS-259-project-completion-rules/task.md).
 - Changing historical task bodies or treating author-entered claims as independently verified execution results.
 - External tracker synchronization or new specification/delta tooling.
 
