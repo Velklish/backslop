@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 — 2026-12-03
 
 - **Fold verification before publication** — keep the per-task draft and verify the full embedded body in the exact final commit, or check the named revision and expected archive paths. The guidance covers recommended and tracker workflows; `show` remains a separate retrieval check. `fold`, `show`, `lint` and the journal format are unchanged.
 

@@ -6,7 +6,7 @@
     "node bin/backslop.js lint",
     "npm test"
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "lang": "en",
   "tools": []
 }

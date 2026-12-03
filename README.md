@@ -28,7 +28,7 @@ You need **Node.js 20+ and Git**. backslop has no package dependencies and suppo
 From the root of the repository you want to manage:
 
 ```bash
-npx github:Velklish/backslop#v1.0.0 init --tools codex
+npx github:Velklish/backslop#v1.1.0 init --tools codex
 ```
 
 Replace `codex` with `claude` or `cursor`, or select several with `--tools claude,cursor,codex`. Omit `--tools` to use the CLI and the instructions in `AGENTS.md` without installing agent skills.
@@ -40,14 +40,14 @@ By default, a first `init` writes `"lang": "en"` and selects no adapters (`--lan
 ### Create your first task
 
 ```bash
-npx github:Velklish/backslop#v1.0.0 new add-search --title "Add search" --queue
-npx github:Velklish/backslop#v1.0.0 status
+npx github:Velklish/backslop#v1.1.0 new add-search --title "Add search" --queue
+npx github:Velklish/backslop#v1.1.0 status
 ```
 
 Open the task file printed by `new` and fill in its context, scope, work to do, and verification. Then start it, using the number printed by the command (here, `1`):
 
 ```bash
-npx github:Velklish/backslop#v1.0.0 mv 1 active
+npx github:Velklish/backslop#v1.1.0 mv 1 active
 ```
 
 For an existing project, use the command in its `backslop.json` → `cli` field. The examples above use the current release; the saved command keeps everyone on the version chosen for that project.
