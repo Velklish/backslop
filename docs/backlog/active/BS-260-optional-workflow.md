@@ -1,10 +1,11 @@
 # BS-260 · Make the recommended workflow an explicit option
 
-- **Order:** 40
 - **Scope:** [Installation and configuration](../../reference/01-layout.md) and [managed instructions](../../reference/05-orchestrator-contract.md)
 - **Created:** 2026-10-28
-- **Dependencies:** [BS-257 — Purpose and principles](../active/BS-257-project-purpose-and-principles.md)
+- **Dependencies:** [BS-257 — Purpose and principles](BS-257-project-purpose-and-principles.md)
 - **Cost:** —
+- **Previous order:** 40
+- **Taken:** 2026-12-03
 
 ## Context
 
@@ -24,7 +25,7 @@ The task is to separate the recommended process from tool usage while preserving
 
 ## Out of scope
 
-- Implementing documentation-only installation; [BS-261 — Standalone documentation](BS-261-standalone-documentation.md) builds on this separation.
+- Implementing documentation-only installation; [BS-261 — Standalone documentation](../queue/BS-261-standalone-documentation.md) builds on this separation.
 - Removing or weakening existing data-integrity safeguards.
 - Building an orchestrator, adding adapters or automatically changing consumer configurations.
 
