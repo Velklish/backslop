@@ -25,7 +25,7 @@ The task is to separate the recommended process from tool usage while preserving
 
 ## Out of scope
 
-- Implementing documentation-only installation; [BS-261 — Standalone documentation](../queue/BS-261-standalone-documentation.md) builds on this separation.
+- Implementing documentation-only installation; [BS-261 — Standalone documentation](BS-261-standalone-documentation.md) builds on this separation.
 - Removing or weakening existing data-integrity safeguards.
 - Building an orchestrator, adding adapters or automatically changing consumer configurations.
 
