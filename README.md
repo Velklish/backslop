@@ -60,6 +60,8 @@ If your untouched guides predate fold verification, bare tracker `init` still re
 
 `tracker` and `docs-only` require the first release after `v1.0.0` or later. Upgrade an older or unpinned CLI before switching. When developing the tool locally before that release, use an explicit `--cli` on a fresh install that invokes your workflow-aware checkout. `init` does not execute local wrappers to check their version.
 
+In these modes, store a direct `npx` release command without shell quotes inside the `cli` value. An unsupported `npx` form is refused, not treated as a local wrapper.
+
 Switching updates the managed block and untouched backslop guides, removes only tool-owned adapter outputs that no longer apply, and keeps tasks, archive records, hooks, and gates. It refuses to overwrite an edited guide or a foreign file at a shipped skill path of a selected adapter. Keep your own instructions outside the backslop block and guides. See the [switching rules](docs/reference/01-layout.md#workflow-selection).
 
 ### Documentation without task tracking

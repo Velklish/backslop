@@ -423,6 +423,32 @@ test('tracker refuses a stored old pin or identifiable old package, but does not
   assert.equal(read(root, 'AGENTS.md'), block);
 });
 
+for (const workflow of ['tracker', 'docs-only']) {
+  test(`${workflow}: unsupported direct npx forms are refused without writes or execution`, (t) => {
+    const root = stand(t);
+    const unsupported = /does not support this npx CLI form/;
+    for (const command of ["npx 'github:example/project#v1.0.0'", 'npx --yes "backslop@latest"',
+      '"npx" backslop@1.0.0', 'npx --loglevel="warn" backslop@1.1.0', 'npx backslop@next']) {
+      const r = cli(root, ['init', '--workflow', workflow, '--cli', command]);
+      assert.equal(r.code, 1, command);
+      assert.match(r.err, unsupported);
+      assert.deepEqual(readdirSync(root), ['.git']);
+    }
+    const wrapper = 'node "./unavailable local wrapper.js"';
+    pass(root, 'init', '--workflow', workflow, '--cli', wrapper);
+    assert.equal(config(root).cli, wrapper);
+    pass(root, 'lint');
+    save(root, { ...config(root), cli: 'npx "github:example/project#v1.0.0"' });
+    gitAll(root);
+    for (const args of [['init'], ['migrate'], ['lint'], ['upgrade', '--dry-run']]) {
+      const r = cli(root, args);
+      assert.equal(r.code, 1, args.join(' '));
+      assert.match(r.err, unsupported);
+      assert.equal(run(root, ['status', '--porcelain']).stdout, '');
+    }
+  });
+}
+
 test('a renamed checkout recognizes only the former project-name slot during repair, switch and migrate', (t) => {
   const original = stand(t);
   pass(original, 'init', '--cli', SELF_CLI, '--workflow', 'tracker', '--tools', 'codex');

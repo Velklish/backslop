@@ -91,7 +91,7 @@ What command modules share lives in shared modules: the ADR scan in `lib/adr-sca
 | `lib/hooks-install.js` | the agent hook records of the selected `hooks` in the project hook files of the harnesses: the plan `init` writes and removes, the `lint` errors | `planHooks`, `applyHooks`, `hookErrors`, `hookFileRel`, `hookCommand` |
 | `lib/legacy-roadmap.js` | the text of the retired `docs/ROADMAP.md` and its `docs/README.md` lines, which the migration compares against | `LEGACY_ROADMAP`, `LEGACY_README_LINES` |
 | `lib/rules-docs.js` | the guides that belong to backslop, render matching for `migrate`, and workflow preflight (owned guides and reserved tracker paths) | `RULES_DOCS`, `DOCS_INDEX_FILES`, `checkDocsOnlyLayout`, `planWorkflowGuides`, `checkWorkflowPath`, `sameRulesRender`, `samePinned` |
-| `lib/workflow-compat.js` | tracker and docs-only compatibility for recognized CLI forms and the upgrade target, without executing the configured CLI | `workflowCliProblem`, `workflowTargetProblem` |
+| `lib/workflow-compat.js` | tracker and docs-only compatibility for direct npx syntax, the configured CLI and the upgrade target, without executing the configured CLI | `workflowCliSyntaxProblem`, `workflowCliProblem`, `workflowTargetProblem` |
 
 **Import rules that keep the graph acyclic.** `lib/text.js`, `lib/i18n.js` and `lib/adapters-registry.js` import nothing from `lib/`, and `lib/version.js` and `lib/legacy-roadmap.js` only `i18n`; `lib/frontmatter.js` imports only `text`, and `lib/ids.js` only `util`. `lib/log.js` does not import `lib/tasks.js` because `tasks` reads the journal; a helper that both need goes into the lower module. `lib/links.js` imports `lib/mdwalk.js` and not the other way round, which is why `linkGateFiles` lives in `mdwalk`.
 
