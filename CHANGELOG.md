@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Shorter startup instructions in `AGENTS.md`** — `init` condenses the recommended block in both languages and keeps the seven numbered steps, the acceptance recipes, the adapter startup check and the release-mode writer instruction. The archive guide supplies the prepublication checks. The block states the worker's publication and cleanup boundaries alongside the existing acceptance restriction.
+
 ## v1.1.0 — 2026-12-03
 
 - **Fold verification before publication** — keep the per-task draft and verify the full embedded body in the exact final commit, or check the named revision and expected archive paths. The guidance covers recommended and tracker workflows; `show` remains a separate retrieval check. `fold`, `show`, `lint` and the journal format are unchanged.

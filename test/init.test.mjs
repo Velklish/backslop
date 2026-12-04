@@ -351,14 +351,14 @@ test('init refuses a stepOverrides value with a line break or a block marker and
 });
 
 
-test('init: the block tells a worker to commit, names the triage commit and the boundary bans, and has one commit subject', () => {
+test('init: the block keeps worker bans and approver boundaries', () => {
   for (const [lang, step4, step7, boundary, oldSubject] of [
+    ['en', /^4\. .*Commit to your branch with the `BS-N:` prefix before reporting; nothing stays uncommitted\./m,
+      /^7\. .*a separate commit with the subject `BS: triage after BS-N`.*Before pushing, require `[^`]+ lint` to pass on the final commit\./m,
+      /^Worker boundaries: .*only with `[^`]+ new`; never edit, move or archive an existing task file \(no `mv`, no `archive`\); do not touch `docs\/archive\/`;/m, /closed —/],
     ['ru', ruLineRe('agents-section.md', 'nothing stays uncommitted.', { prefix: 'BS' }),
       ruLineRe('agents-section.md', 'a separate commit with the subject', { prefix: 'BS' }),
       ruLineRe('agents-section.md', 'Worker boundaries:', { prefix: 'BS' }), new RegExp(`${RU.parserWords.closed} —`)],
-    ['en', /^4\. .*Commit to your branch with the `BS-N:` prefix before reporting; nothing stays uncommitted\./m,
-      /^7\. .*a separate commit with the subject `BS: triage after BS-N`.*`[^`]+ lint` is green on the final commit; then push\. Before removing either the worktree or branch/m,
-      /^Worker boundaries: .*only with `[^`]+ new`; never edit, move or archive an existing task file \(no `mv`, no `archive`\); do not touch `docs\/archive\/`;/m, /closed —/],
   ]) {
     const root = emptyRepo();
     try {
@@ -366,6 +366,9 @@ test('init: the block tells a worker to commit, names the triage commit and the 
       assert.equal(r.code, 0, r.err);
       const agents = read(root, 'AGENTS.md');
       const block = agents.slice(agents.indexOf('<!-- backslop:start -->'), agents.indexOf('<!-- backslop:end -->'));
+      const workerBans = 'A worker does not push, release, or clean up the worktree.';
+      assert.match(block, lang === 'en' ? /^Worker boundaries: .*A worker does not push, release, or clean up the worktree\./m
+        : ruLineRe('agents-section.md', workerBans, { prefix: 'BS' }), `${lang}: worker cannot publish or clean up`);
       assert.match(block, step4, `${lang}: step 4 tells the worker to commit`);
       assert.match(block, step7, `${lang}: step 7 names the triage commit, lint and push`);
       assert.match(block, boundary, `${lang}: the boundary line names new, the edit/move/archive ban and archive/`);

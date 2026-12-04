@@ -90,6 +90,8 @@ Skills are instructions for your agent. backslop does not run a model or launch 
 
 After cloning a project, the instructions in `AGENTS.md` tell a selected agent to check its adapter with `<cli> lint --require-adapter codex` (or `claude` / `cursor`) and restore missing files with `<cli> init`. Here and below, `<cli>` means the exact command saved in `backslop.json`, not text to paste literally. See [agent startup after clone](docs/reference/01-layout.md#agent-startup-after-clone) for setup and discovery details.
 
+The recommended `AGENTS.md` block carries the task steps and role boundaries even without an adapter. Use `backslop-task` for the detailed procedure when the adapter is installed and the project's `docs/archive/README.md` for the prepublication checks.
+
 ## How work proceeds
 
 A task's directory is its status. New tasks enter `triage/` unless you use `--queue`; `status` shows active work, the ordered queue, deferred work, triage, and minor findings.

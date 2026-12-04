@@ -79,6 +79,8 @@ Supported instruction discovery, checked against the official unversioned docume
 
 After restoration the agent may read the generated task skill/rule directly in its current session. Restart only for a specifically required harness capability that did not refresh; do not infer a running role or MCP connection from files. These discovery contracts and deterministic clone tests do not prove autonomous startup: a controlled live development prompt for each harness must record the restoration command before implementation. Unavailable authentication or quota leaves that live check not run.
 
+The recommended block keeps all seven steps, including the attachment recipe and the cleanup conditions, available with `tools: []`. The `backslop-task` adapter supplies further detail when selected. The approver follows the project's archive guide for the [exact-commit checks](02-cli.md#fold). Workers commit on their assigned branch and report. Acceptance, publication and worktree cleanup stay outside the worker role.
+
 ### Adapter ownership
 
 - The adapter registry holds one id and one root per adapter: `claude` → `.claude/skills`, `cursor` → `.cursor/rules`, `codex` → `.agents/skills`. The valid `tools` values, the output paths and the adapter-path test all derive from it; there is no second copy of the roots.
