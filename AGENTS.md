@@ -44,7 +44,7 @@
 
 ## Comments
 
-- In `src/`, `test/` and `scripts/`, a comment is at most two lines,
+- In `bin/`, `src/`, `test/` and `scripts/`, a comment is at most two lines,
   each at most 100 code points.
 - Make the code self-explanatory through naming and structure; only public contracts and architectural decisions go to `docs/`.
 - No origin notes, review remarks or restatements of the code below.

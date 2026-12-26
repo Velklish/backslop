@@ -12,9 +12,18 @@ We maintain strict TypeScript 7 in `src/`. The `prepare` script runs
 executable. Git excludes the compiled files. Both `typescript` and
 `@types/node` are pinned in `devDependencies`.
 
+The tracked package entrypoint is `bin/backslop.js`. It imports
+`dist/bin/backslop.js` when compiled output is present and falls back to
+`src/bin/backslop.ts` through Node.js 26 `node:module` `registerHooks` and
+`stripTypeScriptTypes` when a consumer installs from Git with
+`--ignore-scripts`. `package.json` `"files"` ships `bin`, `dist`, `src`, and
+`tsconfig.json`, so direct execution works immediately and manual `prepare`
+remains possible.
+
 ## Consequences
 
 Projects pin a Git tag through `npx --yes github:Velklish/backslop#vX.Y.Z`.
-Installing from Git requires the build tools during preparation. The resulting
-package has zero runtime dependencies. Release checks keep `package.json`,
-the `backslop.json` stamp and the Git tag aligned.
+Consumers installing with `npm ci --ignore-scripts` can run `backslop`
+immediately without building `dist/`. The package has zero runtime
+dependencies. Release checks keep `package.json`, the `backslop.json` stamp
+and the Git tag aligned.

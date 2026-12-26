@@ -109,6 +109,38 @@ describe('Lint docs and glossary', { concurrency: 3 }, () => {
       { identifier: 'MissingSym', path: 'foo.ts' })]);
   });
 
+  test('lint: glossary evidence ignores filenames inside markdown link labels and preserves pairing', (t) => {
+    const root = cloneProject(t, baseDir);
+    const file = 'docs/GLOSSARY.md';
+    const row = (evidence) => put(root, file, [
+      '## Terms', '', '| Term | Code | Definition | Evidence |', '|---|---|---|---|',
+      `| Driver | Driver | Example | ${evidence} |`, '',
+    ].join('\n'));
+    put(root, 'docs/reference/05-drivers.md', '# Drivers\n\n## Cursor\n');
+    put(root, 'docs/README.md', `${read(root, 'docs/README.md')}\n[05-drivers.md](reference/05-drivers.md)\n`);
+    put(root, 'src/driver.ts', 'export class Driver {}\n');
+    put(root, 'src/extra.ts', 'export const EXTRA = 1;\n');
+    for (const evidence of [
+      '[05-drivers.md](reference/05-drivers.md)',
+      '[05-drivers.md § Cursor](reference/05-drivers.md#cursor)',
+      '[`driver.ts`](../src/driver.ts), `Driver`',
+      '[driver.ts § Driver](../src/driver.ts), `Driver`, `src/extra.ts` `EXTRA`',
+      '`src/extra.ts` `EXTRA`, [05-drivers.md](reference/05-drivers.md)',
+    ]) {
+      row(evidence);
+      assert.deepEqual(problems(root), [], evidence);
+    }
+    row('[05-drivers.md](reference/05-drivers.md), missing.ts');
+    assert.deepEqual(problems(root), [errLine(file, 'glossary evidence file does not exist inside the project: {path}',
+      { path: 'missing.ts' })]);
+    row('[driver.ts](../src/driver.ts), `MissingDriver`');
+    assert.deepEqual(problems(root), [errLine(file, 'glossary evidence identifier {identifier} is not present in {path}',
+      { identifier: 'MissingDriver', path: '../src/driver.ts' })]);
+    row('[05-drivers.md](reference/05-drivers.md), `src/driver.ts`, `MissingDriver`');
+    assert.deepEqual(problems(root), [errLine(file, 'glossary evidence identifier {identifier} is not present in {path}',
+      { identifier: 'MissingDriver', path: 'src/driver.ts' })]);
+  });
+
   test('lint: glossary accepts empty tables and rejects TODO, long definitions, dead evidence and retired terms', (t) => {
     const root = cloneProject(t, baseDir);
     assert.deepEqual(problems(root), []);

@@ -136,7 +136,7 @@ function lintSkills({ root, cfg }: Project, err: Report) {
 
 // 14. A byte below 0x09 in a source: NUL hides the file from git and grep, the rest are invisible.
 // Only in the tool repository: a consumer's docs/** and test/** may legitimately hold binaries.
-const SOURCE_TREES = ['src', 'test', 'templates', 'scripts', 'docs', 'skills'];
+const SOURCE_TREES = ['bin', 'src', 'test', 'templates', 'scripts', 'docs', 'skills'];
 
 function lintControlBytes({ root, cfg }: Project, err: Report, note: Report) {
   if (!isToolRepo(root)) return;

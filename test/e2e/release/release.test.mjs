@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { resolveNpmCommand } from '../../../scripts/release.mjs';
 import { REPO, cleanup, gitAll, makeProject, put, read, runGit, toolCopy } from '../../support/project.mjs';
 
@@ -268,7 +269,7 @@ test('the v2 tarball includes the manifest files and installs offline with a wor
   const root = mkdtempSync(path.join(os.tmpdir(), 'backslop-pack-'));
   t.after(() => cleanup(root));
   const pkg = JSON.parse(read(REPO, 'package.json'));
-  assert.deepEqual(pkg.files, ['dist', 'templates', 'skills', 'README.md', 'INSTALL.md', 'LICENSE']);
+  assert.deepEqual(pkg.files, ['bin', 'dist', 'src', 'templates', 'skills', 'tsconfig.json', 'README.md', 'INSTALL.md', 'LICENSE']);
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), []);
   const env = {
     ...process.env, npm_config_cache: path.join(root, 'cache'),
@@ -283,7 +284,7 @@ test('the v2 tarball includes the manifest files and installs offline with a wor
   const [packed] = JSON.parse(run(...resolveNpmCommand(['pack', REPO, '--json', '--ignore-scripts', '--offline'])));
   const files = new Set(packed.files.map((file) => file.path));
   const tracked = runGit(REPO, ['ls-files', '-z', '--', ...pkg.files]).stdout.split('\0').filter(Boolean);
-  for (const file of [...tracked, 'dist/bin/backslop.js', 'dist/lib/cli.js']) assert.ok(files.has(file), file);
+  for (const file of [...tracked, 'bin/backslop.js', 'dist/bin/backslop.js', 'dist/lib/cli.js']) assert.ok(files.has(file), file);
   for (const file of files) {
     assert.ok(file === 'package.json' || pkg.files.some((p) => file === p || file.startsWith(`${p}/`)), file);
   }
@@ -293,4 +294,58 @@ test('the v2 tarball includes the manifest files and installs offline with a wor
   assert.ok(run(process.execPath, [cli, 'version']).includes(pkg.version));
   run(process.execPath, [cli, 'init']);
   run(process.execPath, [cli, 'lint']);
+});
+
+test('git dependency installed with npm ci --ignore-scripts runs the CLI without dist', (t) => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'backslop-ignore-scripts-'));
+  t.after(() => cleanup(root));
+  const pkg = JSON.parse(read(REPO, 'package.json'));
+  const repo = path.join(root, 'repo');
+  const consumer = path.join(root, 'consumer');
+  const cache = path.join(root, 'cache');
+  mkdirSync(repo, { recursive: true });
+  mkdirSync(consumer, { recursive: true });
+  for (const rel of ['bin', 'src', 'templates', 'skills', 'package.json', 'tsconfig.json', 'README.md', 'INSTALL.md', 'LICENSE']) {
+    cpSync(path.join(REPO, rel), path.join(repo, rel), { recursive: true });
+  }
+  chmodSync(path.join(repo, 'bin', 'backslop.js'), 0o755);
+  runGit(repo, ['init', '-q', '-b', 'main', '--template=']);
+  runGit(repo, ['config', 'user.email', 'test@example.com']);
+  runGit(repo, ['config', 'user.name', 'test']);
+  runGit(repo, ['config', 'commit.gpgsign', 'false']);
+  runGit(repo, ['add', '-A']);
+  runGit(repo, ['commit', '-qm', 'init']);
+
+  put(consumer, 'package.json', JSON.stringify({
+    name: 'consumer',
+    private: true,
+    devDependencies: { backslop: `git+${pathToFileURL(repo).href}` },
+  }, null, 2) + '\n');
+  const env = {
+    ...process.env,
+    npm_config_cache: cache,
+    npm_config_userconfig: path.join(root, '.npmrc'),
+    npm_config_globalconfig: path.join(root, 'globalrc'),
+  };
+  function npmRun(args) {
+    const r = spawnSync(...resolveNpmCommand(args), { cwd: consumer, env, encoding: 'utf8' });
+    assert.ifError(r.error);
+    assert.equal(r.status, 0, `${args.join(' ')}:\n${r.stdout}\n${r.stderr}`);
+    return r;
+  }
+  npmRun(['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
+  npmRun(['ci', '--ignore-scripts', '--no-audit', '--no-fund']);
+  const installed = path.join(consumer, 'node_modules', 'backslop');
+  assert.equal(existsSync(path.join(installed, 'dist')), false);
+  assert.equal(existsSync(path.join(installed, 'src', 'bin', 'backslop.ts')), true);
+  assert.equal(existsSync(path.join(installed, 'tsconfig.json')), true);
+
+  const version = npmRun(['exec', '--no', '--', 'backslop', 'version']);
+  assert.ok(version.stdout.includes(pkg.version), version.stdout);
+  assert.equal(version.stderr, '');
+  assert.equal(npmRun(['exec', '--no', '--', 'backslop', 'init']).stderr, '');
+  assert.equal(npmRun(['exec', '--no', '--', 'backslop', 'lint']).stderr, '');
+  const statusRes = npmRun(['exec', '--no', '--', 'backslop', 'status', '--json']);
+  assert.equal(statusRes.stderr, '');
+  assert.deepEqual(JSON.parse(statusRes.stdout).queue, []);
 });

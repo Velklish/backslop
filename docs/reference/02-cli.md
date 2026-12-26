@@ -5,8 +5,11 @@ channels and JSON shapes are in [05. Orchestrator contract](05-orchestrator-cont
 
 ## Invocation
 
-The executable is `dist/bin/backslop.js`, built from `src/bin/backslop.ts`; `src/lib/cli.ts` exposes the same dispatch as
-`runCli(argv, context)`. Unknown commands, flags, malformed config and invalid
+The package entrypoint is `bin/backslop.js`. It imports the compiled
+`dist/bin/backslop.js` when present and falls back to `src/bin/backslop.ts` via
+Node.js 26 type stripping when installed from Git with `--ignore-scripts`. The
+self-hosted binary is `dist/bin/backslop.js`, built from `src/bin/backslop.ts`;
+`src/lib/cli.ts` exposes the same dispatch as `runCli(argv, context)`. Unknown commands, flags, malformed config and invalid
 task references are refusals: they write a diagnostic to stderr and exit 1.
 Success is exit 0. A failed check exits 1. Inconclusive verification exits 2
 for `readiness` (`unknown` or `not-applicable`) and `links --external` (at

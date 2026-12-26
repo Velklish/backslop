@@ -33,9 +33,13 @@ function inside(root: string, file: string) {
 }
 
 function evidenceLinks(evidence: string) {
-  const out = [];
-  for (const match of evidence.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)/g)) out.push({ value: match[1], index: match.index, markdown: true });
-  for (const match of evidence.matchAll(/(?<![\w/.-])(?:\.?\.?\/)?(?:[\w.-]+\/)*[\w.-]+\.(?:js|mjs|ts|tsx|cjs|json|md)(?::\d+(?:-\d+)?)?(?![\w/.-])/gi)) out.push({ value: match[0], index: match.index, markdown: false });
+  const out: { value: string; index: number; markdown: boolean }[] = [];
+  const masked = evidence.replace(/\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)/g, (full: string, href: string, offset: number) => {
+    out.push({ value: href, index: offset, markdown: true });
+    return ' '.repeat(full.length);
+  });
+  for (const match of masked.matchAll(/(?<![\w/.-])(?:\.?\.?\/)?(?:[\w.-]+\/)*[\w.-]+\.(?:js|mjs|ts|tsx|cjs|json|md)(?::\d+(?:-\d+)?)?(?![\w/.-])/gi)) out.push({ value: match[0], index: match.index, markdown: false });
+  out.sort((a, b) => a.index - b.index);
   const seen = new Map<string, typeof out[number]>();
   for (const { value, index, markdown } of out) {
     const clean = value.replace(/[?#].*$/, '').replace(/:\d+(?:-\d+)?$/, '');

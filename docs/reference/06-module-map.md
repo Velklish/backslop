@@ -5,7 +5,7 @@ the behavior they protect in the `test/` directory.
 
 | Area | Entry points | Responsibility |
 |---|---|---|
-| CLI dispatch | `src/bin/backslop.ts`, `src/lib/cli.ts` | Process wrapper and `runCli` |
+| CLI dispatch | `bin/backslop.js`, `src/bin/backslop.ts`, `src/lib/cli.ts` | Entrypoint launcher, compiled wrapper and `runCli` |
 | Configuration | `src/lib/config.ts` | Defaults, validation and project directories |
 | Initialization | `src/lib/init.ts`, `src/lib/rules-docs.ts`, `INSTALL.md` | Skeleton, managed block, owned docs and onboarding guide |
 | Templates | `src/lib/templates.ts`, `templates/` | Rendering, placeholders and language twins |

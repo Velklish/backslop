@@ -57,7 +57,9 @@ Use `Term | Code | Definition | Evidence` for the Terms table.
 | Evidence (required) | `Evidence` or &#1059;&#1083;&#1080;&#1082;&#1072; |
 
 Each definition must contain 1 to 280 Unicode code points after trimming.
-In `Evidence`, lint treats backticked paths as file paths. For example,
+In `Evidence`, lint treats backticked paths as file paths. Markdown links
+resolve their `href` relative to `GLOSSARY.md`; filenames inside visible link
+labels are not treated as separate root paths. For example,
 given `` `src/lib/status.ts`, `collectStatus` ``, lint checks that the file
 exists inside the project and searches its contents for the identifier
 `collectStatus` only.

@@ -96,6 +96,10 @@ node dist/bin/backslop.js gates
 
 The CLI uses only the Node.js standard library at runtime. The `prepare` script
 compiles strict TypeScript 7 from `src/` into the ignored `dist/` directory.
+The package entrypoint `bin/backslop.js` loads `dist/bin/backslop.js` when built
+and falls back to `src/bin/backslop.ts` via Node.js 26 type stripping when a
+Git dependency is installed with `npm ci --ignore-scripts`; `src/` and
+`tsconfig.json` are shipped in `"files"` as well.
 
 The repository gates are `npm run build`, `node dist/bin/backslop.js lint` and `npm test`. Read
 [AGENTS.md](AGENTS.md), the [module map](docs/reference/06-module-map.md), and

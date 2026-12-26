@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { LIMIT, WIDTH, longBlocks, maskedLines, scannedCode, wideLines } from './comment-scan.mjs';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-const TREES = ['src', 'test', 'scripts'];
+const TREES = ['bin', 'src', 'test', 'scripts'];
 
 const { files: scanned, empty: emptyTrees } = scannedCode(ROOT, TREES);
 
