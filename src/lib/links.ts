@@ -7,7 +7,7 @@ import { loadProject } from './config.js';
 import { msg } from './i18n.js';
 import { linkGateFiles } from './mdwalk.js';
 import { blankContainedFences, FENCE_OPEN, MARKDOWN_CONTAINER as CONTAINER } from './text.js';
-import { CliError, insideRepo, parseCommandArgs, readText, realpathOrNull, showPrefix, statOrNull, toPosix } from './util.js';
+import { CliError, parseCommandArgs, readText, realpathOrNull, repoRevParse, statOrNull, toPosix } from './util.js';
 
 type MarkdownLink = { line: number; text?: string; label?: string } & (
   | { form: 'unresolved'; href: null; text: string; label: string }
@@ -518,9 +518,7 @@ export function splitHref(href: string) {
 // The project directory under the repository toplevel (`pkg/a/`), '' outside a repository: a root
 // link `/…` starts at the toplevel, as GitHub and GitLab render it. Memoized: git is asked once.
 export function repoPrefix(root: string, lang = 'ru') {
-  let prefix = '';
-  if (insideRepo(root, lang)) prefix = showPrefix(root, lang);
-  return prefix;
+  return repoRevParse(root, ['--show-prefix'], lang)?.[0] ?? '';
 }
 
 // A root link `/…` as a posix path from the project root, given the project's `repoPrefix`.

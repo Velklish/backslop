@@ -147,14 +147,20 @@ export function gitCause(r: SpawnSyncReturns<string | Buffer>, lang = 'ru') {
   return msg(lang, 'exit code {status}', { status: r.status });
 }
 
+// Returns the output lines after `--is-inside-work-tree`, or `null` without a repo or git binary.
+// LC_ALL=C: git translates its messages, and the stderr check needs the English one.
+export function repoRevParse(root: string, flags: string[], lang = 'ru'): string[] | null {
+  const args = ['rev-parse', '--is-inside-work-tree', ...flags];
+  const r = git(root, args, { env: { ...currentCliContext().env, LC_ALL: 'C' } });
+  if (r.status === 0) return r.stdout.replace(/\r?\n$/, '').split(/\r?\n/).slice(1);
+  if (r.error && 'code' in r.error && r.error.code === 'ENOENT') return null;
+  if (r.status === 128 && /not a git repository/i.test(r.stderr ?? '')) return null;
+  throw new CliError(`git ${args.join(' ')}: ${gitCause(r, lang)}`);
+}
+
 // No repository or no git binary is `false`; any other git failure is a refusal, not "no git".
-// LC_ALL=C: git translates its messages, and the stderr test needs the English one.
 export function insideRepo(root: string, lang = 'ru') {
-  const r = git(root, ['rev-parse', '--is-inside-work-tree'], { env: { ...currentCliContext().env, LC_ALL: 'C' } });
-  if (r.status === 0) return true;
-  if (r.error && 'code' in r.error && r.error.code === 'ENOENT') return false;
-  if (r.status === 128 && /not a git repository/i.test(r.stderr ?? '')) return false;
-  throw new CliError(`git rev-parse --is-inside-work-tree: ${gitCause(r, lang)}`);
+  return repoRevParse(root, [], lang) !== null;
 }
 
 export function gitOrFail(root: string, args: string[], lang = 'ru') {
@@ -201,8 +207,8 @@ export function porcelainPaths(root: string) {
 
 // Worktrees from `git worktree list --porcelain`: one parse for `foreignTaskIds` and `tracks`. A
 // detached HEAD has `branch: null` and a `HEAD <sha>` line; without git the list is empty.
-export function worktrees(root: string, lang = 'ru') {
-  if (!insideRepo(root, lang)) return [];
+export function worktrees(root: string, lang = 'ru', verifiedRepo = false) {
+  if (!verifiedRepo && !insideRepo(root, lang)) return [];
   const list = git(root, ['worktree', 'list', '--porcelain']);
   if (list.status !== 0) throw new CliError(`git worktree list --porcelain: ${gitCause(list, lang)}`);
   const out = [];

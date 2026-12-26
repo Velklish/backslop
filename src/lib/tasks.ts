@@ -3,19 +3,20 @@
 import type { LogEntry } from './log.js';
 import type { TaskId } from './ids.js';
 import type { Project } from './config.js';
+import type { LockRepo } from './lock.js';
 import type { Dirent } from 'node:fs';
 import { existsSync, lstatSync, readdirSync, readlinkSync, renameSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { STATUSES, expectDirectory, expectNameFits, expectProjectFile } from './config.js';
 import { SLUG_SRC, formatId, matchId, taskStemSrc } from './ids.js';
-import { blankCode, blankFences, referenceDeclarationsOnLine, repoPrefix, rewriteIncomingLinks, rewriteInheritedLinks, rewriteMovedLinks } from './links.js';
+import { blankCode, blankFences, referenceDeclarationsOnLine, rewriteIncomingLinks, rewriteInheritedLinks, rewriteMovedLinks } from './links.js';
 import { LOG_FILE, batchOf, logFile, readLogText } from './log.js';
 import { UnreadableDir, insideProject, linkBase, readDirEntries, repoMarkdown, wordUnreadable } from './mdwalk.js';
 import { OUTCOME_SECTIONS } from './outcome-markdown.js';
 import { withNumberingLock } from './lock.js';
 import { renderProjectTemplate } from './templates.js';
 import {
-  CliError, git, gitCause, gitOrFail, insideRepo, isSameTree, isTracked, localBranches, readText, realpathOrNull, statOrNull, toPosix, today, warn, worktrees, writeText,
+  CliError, git, gitCause, gitOrFail, isSameTree, isTracked, localBranches, readText, realpathOrNull, repoRevParse, statOrNull, toPosix, today, warn, worktrees, writeText,
 } from './util.js';
 import { RU, msg } from './i18n.js';
 import { eolOf, splitLines } from './text.js';
@@ -411,14 +412,15 @@ export function nextSub(tasks: TaskId[], parentNum: number) {
 
 // Numbers taken in other worktrees (on disk) and local branches, as `[{ num, sub, source }]`;
 // empty without git; clones and remote branches are unseen (docs/reference/01-layout.md § Numbers).
-export function foreignTaskIds({ root, cfg }: Project, lang = 'ru') {
-  if (!insideRepo(root, lang)) return [];
+export function foreignTaskIds({ root, cfg }: Project, lang = 'ru', repo?: LockRepo | null) {
+  if (repo === null) return [];
+  const top = repo !== undefined ? repo.toplevel : repoRevParse(root, ['--show-toplevel'], lang)?.[0];
+  if (top === undefined) return [];
   const must = (args: string[]) => {
     const r = git(root, args);
     if (r.status !== 0) throw new CliError(`git ${args.join(' ')}: ${gitCause(r, lang)}`);
     return r.stdout;
   };
-  const top = must(['rev-parse', '--show-toplevel']);
   // Both paths go through realpath: `/var` and `/private/var` on macOS would otherwise give a
   // garbage relative.
   const toplevel = realpathOrNull(top.trim());
@@ -458,7 +460,7 @@ export function foreignTaskIds({ root, cfg }: Project, lang = 'ru') {
   const branchLogs = [];
 
   const list = (dir: string) => wordUnreadable(root, lang, msg(lang, 'task numbers cannot be read from it'), () => readDirEntries(dir));
-  for (const wt of worktrees(root, lang)) {
+  for (const wt of worktrees(root, lang, true)) {
     const wtRoot = inner ? path.join(wt.path, ...inner.split('/')) : wt.path;
     if (isSameTree(wtRoot, root)) continue;
     const source = `worktree ${wt.path} (${wt.branch ?? 'detached'})`;
@@ -772,8 +774,8 @@ export function placeInQueue(rows: QueueRow[], { top = false, after = null, rank
 
 // A move is `git mv`, so the file's history does not break; a file outside the git index (not
 // added, or no repository) moves by a plain rename. Any other git failure refuses before the move.
-function moveFile(root: string, from: string, to: string, lang: string) {
-  const tracked = insideRepo(root, lang) && isTracked(root, from, lang);
+function moveFile(root: string, from: string, to: string, lang: string, inRepo: boolean) {
+  const tracked = inRepo && isTracked(root, from, lang);
   mkdirSync(path.dirname(to), { recursive: true });
   if (tracked) {
     gitOrFail(root, ['mv', '--', from, to], lang);
@@ -788,11 +790,13 @@ function moveFile(root: string, from: string, to: string, lang: string) {
 export function relocateTask(project: Project, task: Task, newRel: string, { dry = false } = {}) {
   const { root, cfg } = project;
   const newFile = path.join(root, ...newRel.split('/'));
-  const prefix = repoPrefix(root, cfg.lang);
+  const rev = repoRevParse(root, ['--show-prefix'], cfg.lang);
+  const inRepo = rev !== null;
+  const prefix = rev?.[0] ?? '';
   // The walk comes first: a directory it cannot list refuses before the card has moved.
   const markdown = repoMarkdown(root);
   if (!dry) {
-    const how = moveFile(root, task.file, newFile, cfg.lang);
+    const how = moveFile(root, task.file, newFile, cfg.lang, inRepo);
     if (how === 'fs') warn(msg(cfg.lang, 'file is not tracked by git — moved without git mv'));
   }
 
@@ -833,14 +837,14 @@ function areaPlaceholder(lang: string, reference: string | null) {
 // A task or finding from its template, numbered past the tree, other worktrees and local branches.
 // `notes` are the lines a caller prints after its own `✔ <id>: <path>` line.
 export function createTask(project: Project, options: TaskOptions) {
-  return withNumberingLock(project.root, project.cfg.lang, () => createTaskLocked(project, options));
+  return withNumberingLock(project.root, project.cfg.lang, (repo) => createTaskLocked(project, options, repo));
 }
 
-function createTaskLocked(project: Project, { slug, title, queue, top, parent: parentRef, minor, cost = null, hypothesis, evidence = '' }: TaskOptions) {
+function createTaskLocked(project: Project, { slug, title, queue, top, parent: parentRef, minor, cost = null, hypothesis, evidence = '' }: TaskOptions, repo: LockRepo | null) {
   const { cfg, dirs } = project;
   expectNoLinkedOut(project);
   const tasks = scanTasks(project);
-  const foreign = foreignTaskIds(project, cfg.lang);
+  const foreign = foreignTaskIds(project, cfg.lang, repo);
   const all = [...tasks, ...foreign];
   // A number the working tree holds did not shift anything, even when another branch has it too.
   const local = new Set(tasks.map((t) => `${t.num}.${t.sub ?? ''}`));

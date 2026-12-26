@@ -225,8 +225,8 @@ test('new: a git call that fails while scanning other worktrees and branches ref
   const real = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
   writeFileSync(path.join(shim, 'git'), `#!/bin/sh\nfor a in "$@"; do [ "$a" = "$KILL_ON" ] && kill -9 $$; done\nexec "${real}" "$@"\n`, { mode: 0o755 });
   const cases = [
-    ['--is-inside-work-tree', killedRe('git rev-parse --is-inside-work-tree')],
-    ['--show-toplevel', killedRe('git rev-parse --show-toplevel')],
+    ['--is-inside-work-tree', killedRe('git rev-parse --is-inside-work-tree --git-common-dir --show-toplevel')],
+    ['--show-toplevel', killedRe('git rev-parse --is-inside-work-tree --git-common-dir --show-toplevel')],
     ['worktree', killedRe('git worktree list --porcelain')],
     ['for-each-ref', new RegExp(`git for-each-ref .*: ${escapeRe(KILLED)}`)],
     ['ls-tree', new RegExp(`git ls-tree .*: ${escapeRe(KILLED)}`)],

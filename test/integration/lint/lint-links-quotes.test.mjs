@@ -143,8 +143,8 @@ describe('Lint links and quotes', { concurrency: 3 }, () => {
     writeFileSync(path.join(shim, 'git'), `#!/bin/sh\nfor a in "$@"; do [ "$a" = "$KILL_ON" ] && kill -9 $$; done\nexec "${real}" "$@"\n`, { mode: 0o755 });
     assert.equal((await runCli(root, ['lint'])).code, 0);
     for (const [arg, cause] of [
-      ['--is-inside-work-tree', killedRe('git rev-parse --is-inside-work-tree')],
-      ['--show-prefix', killedRe('git rev-parse --show-prefix')],
+      ['--is-inside-work-tree', killedRe('git rev-parse --is-inside-work-tree --show-prefix')],
+      ['--show-prefix', killedRe('git rev-parse --is-inside-work-tree --show-prefix')],
     ]) {
       const r = await runCli(root, ['lint'], { env: { KILL_ON: arg, PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
       assert.equal(r.code, 1, `${arg}: ${r.out}`);

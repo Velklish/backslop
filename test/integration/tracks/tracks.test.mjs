@@ -273,7 +273,7 @@ test('tracks: a git log that fails reports pending as unchecked, not as empty', 
 
     const top = await spawnCli(root, ['tracks'], { env: { ...env, KILL_ON: '--show-toplevel' } });
     assert.equal(top.code, 1, top.out);
-    assert.match(top.err, killedBy('git rev-parse --show-toplevel'));
+    assert.match(top.err, killedBy('git rev-parse --is-inside-work-tree --show-toplevel'));
     assert.doesNotMatch(top.err, ruRe(NO_REPO));
 });
 

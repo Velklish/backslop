@@ -3,7 +3,7 @@
 import type { CommandContext } from './util.js';
 import { CONFIG_FILE, gateEntry, loadProject } from './config.js';
 import {
-  CliError, bad, currentCliContext, git, gitCause, globToRe, info, insideRepo, ok, parseCommandArgs, porcelainPaths, printJson, runShell, shellOutcome, shellPassed, showPrefix,
+  CliError, bad, currentCliContext, git, gitCause, globToRe, info, ok, parseCommandArgs, porcelainPaths, printJson, repoRevParse, runShell, shellOutcome, shellPassed,
 } from './util.js';
 import { msg } from './i18n.js';
 
@@ -158,7 +158,7 @@ export async function run(argv: string[], { cwd, lang }: CommandContext) {
 
   // git paths start at the repository root, `when` globs at `backslop.json` (ADR-045). Resolved
   // before the first command: a refusal after the gates ran would replace their report.
-  const prefix = insideRepo(root, cfg.lang) ? showPrefix(root, cfg.lang) : '';
+  const prefix = repoRevParse(root, ['--show-prefix'], cfg.lang)?.[0] ?? '';
 
   if (values['require-clean'] === true) {
     const before = treeSnapshot(root, prefix);

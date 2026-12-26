@@ -579,7 +579,7 @@ test('mv, archive and fold refuse before any write when git fails to name the re
     for (const args of [['mv', '1', 'active'], ['archive', '1'], ['fold', '2']]) {
       const r = await runCli(root, args, { env });
       assert.equal(r.code, 1, `${args.join(' ')}: ${r.out}`);
-      assert.match(r.err, new RegExp(escapeRe(`git rev-parse --show-prefix: ${ru('killed by {signal}', { signal: 'SIGKILL' })}`)));
+      assert.match(r.err, new RegExp(escapeRe(`git rev-parse --is-inside-work-tree --show-prefix: ${ru('killed by {signal}', { signal: 'SIGKILL' })}`)));
       assert.equal(runGit(root, ['status', '--porcelain']).stdout, '', `${args.join(' ')} left the tree unchanged`);
     }
   } finally {

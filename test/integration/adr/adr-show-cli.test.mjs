@@ -70,7 +70,7 @@ test('archive --range: a git failure other than "not a repository" refuses with 
 
   const r = await runCli(root, ['archive', '1', '--range', 'HEAD~1..HEAD'], { env: { PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
   assert.equal(r.code, 1, r.out);
-  assert.match(r.err, killedRe('git rev-parse --is-inside-work-tree'));
+  assert.match(r.err, killedRe('git rev-parse --is-inside-work-tree --show-prefix'));
   assert.doesNotMatch(r.err, NO_REPO);
   assert.ok(existsSync(path.join(root, 'docs/backlog/active/BS-1-a.md')), 'the card is not moved');
 });

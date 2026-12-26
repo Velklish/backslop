@@ -4,7 +4,9 @@ import { closeSync, openSync, readFileSync, renameSync, unlinkSync, writeSync } 
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { msg } from './i18n.js';
-import { CliError, gitOrFail, insideRepo, statOrNull, toPosix } from './util.js';
+import { CliError, repoRevParse, statOrNull, toPosix } from './util.js';
+
+export interface LockRepo { toplevel: string; }
 
 export const LOCK_FILE = 'backslop-new.lock';
 export const LOCK_WAIT_MS = 10_000;
@@ -125,15 +127,18 @@ const releaser = (lock: string, token: string) => () => quiet(() => {
   if (readOrNull(lock) === token) lockIo.unlink(lock);
 });
 
-// Takes the lock of the repository `root` belongs to; returns its release. A taken lock is polled
-// for `waitMs`, then refused; one older than `staleMs` is taken over.
-export function takeNumberingLock(root: string, lang: string, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}) {
-  if (!insideRepo(root, lang)) return () => {};
-  const lock = path.join(path.resolve(root, gitOrFail(root, ['rev-parse', '--git-common-dir'], lang).trim()), LOCK_FILE);
+function acquireLock(root: string, lang: string, { waitMs = LOCK_WAIT_MS, staleMs = LOCK_STALE_MS } = {}): { release: () => void; repo: LockRepo | null } {
+  const rev = repoRevParse(root, ['--git-common-dir', '--show-toplevel'], lang);
+  if (!rev) return { release: () => {}, repo: null };
+  const commonDir = (rev[0] ?? '').trim();
+  const toplevel = (rev[1] ?? '').trim();
+  const lock = path.join(path.resolve(root, commonDir), LOCK_FILE);
   const token = `${process.pid}\n${randomUUID()}\n`;
   const deadline = lockIo.now() + waitMs;
   for (;;) {
-    if (create(lock, token, lang) || recover(lock, token, staleMs, lang)) return releaser(lock, token);
+    if (create(lock, token, lang) || recover(lock, token, staleMs, lang)) {
+      return { release: releaser(lock, token), repo: { toplevel } };
+    }
     if (lockIo.now() >= deadline) {
       throw new CliError(msg(lang,
         'another `new` holds the numbering lock {lock} and did not release it in {seconds} s: run the command again; if no backslop process is running, delete the file (the next `new` can take over a lock older than {stale} s after rechecking its identity, without freeing the lock path)',
@@ -143,10 +148,16 @@ export function takeNumberingLock(root: string, lang: string, { waitMs = LOCK_WA
   }
 }
 
-export function withNumberingLock<T>(root: string, lang: string, work: () => T, options?: Parameters<typeof takeNumberingLock>[2]) {
-  const release = takeNumberingLock(root, lang, options);
+// Takes the lock of the repository `root` belongs to; returns its release. A taken lock is polled
+// for `waitMs`, then refused; one older than `staleMs` is taken over.
+export function takeNumberingLock(root: string, lang: string, options?: { waitMs?: number; staleMs?: number }) {
+  return acquireLock(root, lang, options).release;
+}
+
+export function withNumberingLock<T>(root: string, lang: string, work: (repo: LockRepo | null) => T, options?: Parameters<typeof takeNumberingLock>[2]) {
+  const { release, repo } = acquireLock(root, lang, options);
   try {
-    return work();
+    return work(repo);
   } finally {
     release();
   }

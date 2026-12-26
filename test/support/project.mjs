@@ -13,6 +13,22 @@ process.env.GIT_CONFIG_COUNT = String(gitConfigs + 1);
 
 export const REPO = fileURLToPath(new URL('../..', import.meta.url));
 let symlinkSupport;
+let emptyGitDir;
+
+function seedEmptyGit(root) {
+  if (!emptyGitDir || !existsSync(path.join(emptyGitDir, '.git'))) {
+    emptyGitDir = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'backslop-git-base-')));
+    runGit(emptyGitDir, ['init', '-q', '-b', 'main', '--template=']);
+    runGit(emptyGitDir, ['config', 'core.autocrlf', 'false']);
+    runGit(emptyGitDir, ['config', 'maintenance.auto', 'false']);
+    runGit(emptyGitDir, ['config', 'commit.gpgsign', 'false']);
+    runGit(emptyGitDir, ['config', 'user.email', 'test@example.com']);
+    runGit(emptyGitDir, ['config', 'user.name', 'test']);
+    runGit(emptyGitDir, ['config', 'status.renames', 'true']);
+    process.once('exit', () => cleanup(emptyGitDir));
+  }
+  cpSync(path.join(emptyGitDir, '.git'), path.join(root, '.git'), { recursive: true, mode: constants.COPYFILE_FICLONE });
+}
 
 // Probe symlink creation once because Windows permissions vary by machine.
 export function canSymlink() {
@@ -44,15 +60,7 @@ export function makeProject(t, { docs = 'docs', git = true, stamp = true, lang =
   put(root, `${docs}/backlog/README.md`, '# Backlog\n');
   put(root, `${docs}/archive/README.md`, '# Archive\n');
   put(root, `${docs}/reference/README.md`, '# Reference\n');
-  if (git) {
-    runGit(root, ['init', '-q', '-b', 'main']);
-    runGit(root, ['config', 'core.autocrlf', 'false']);
-    runGit(root, ['config', 'maintenance.auto', 'false']);
-    runGit(root, ['config', 'commit.gpgsign', 'false']);
-    runGit(root, ['config', 'user.email', 'test@example.com']);
-    runGit(root, ['config', 'user.name', 'test']);
-    runGit(root, ['config', 'status.renames', 'true']);
-  }
+  if (git) seedEmptyGit(root);
   t?.after?.(() => cleanup(root));
   return root;
 }

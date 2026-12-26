@@ -138,16 +138,17 @@ describe('Lint structure', { concurrency: 3 }, () => {
   }
 
   test('lint: 12. a template slot without a key in vars reddens the gate, with a key it does not', async (t) => {
-    const red = await toolProject(t, (dir) => withSlot(dir, 'budget'));
+    const dir = toolCopy(t);
+    assert.equal((await spawnToolCli(dir, ['init', '--lang', 'ru'])).code, 0, 'the tool copy lays itself out');
+    withSlot(dir, 'budget');
+    const red = await spawnToolCli(dir, ['lint']);
     assert.equal(red.code, 1, red.out);
     assert.match(red.err, ruRe('templates/{layer}{rel} placeholder {{{name}}} has no key in vars', { layer: '', rel: 'brief.md', name: 'budget' }));
     assert.match(red.err, ruRe('templates/{layer}{rel} placeholder {{{name}}} has no key in vars', { layer: 'en/', rel: 'brief.md', name: 'budget' }));
 
-    const green = await toolProject(t, (dir) => {
-      withSlot(dir, 'budget');
-      put(dir, 'dist/lib/templates.js', read(dir, 'dist/lib/templates.js')
-        .replace("[/^brief\\.md$/, ['autonomy',", "[/^brief\\.md$/, ['autonomy', 'budget',"));
-    });
+    put(dir, 'dist/lib/templates.js', read(dir, 'dist/lib/templates.js')
+      .replace("[/^brief\\.md$/, ['autonomy',", "[/^brief\\.md$/, ['autonomy', 'budget',"));
+    const green = await spawnToolCli(dir, ['lint']);
     assert.equal(green.code, 0, green.err);
   });
 

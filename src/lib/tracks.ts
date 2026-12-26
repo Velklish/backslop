@@ -2,7 +2,7 @@
 // arrived, uncommitted. The command only observes; the orchestrator removes by hand (ADR-054).
 import type { CommandContext } from './util.js';
 import { loadTrackerProject } from './config.js';
-import { CliError, git, gitCause, info, insideRepo, isSameTree, localBranches, ok, parseCommandArgs, printJson, worktrees } from './util.js';
+import { CliError, git, info, isSameTree, localBranches, ok, parseCommandArgs, printJson, repoRevParse, worktrees } from './util.js';
 import { msg } from './i18n.js';
 
 // Task commits outside HEAD: without them a branch is merged in substance, even if the ref lives.
@@ -35,19 +35,18 @@ export async function run(argv: string[], { cwd, lang }: CommandContext) {
   const asJson = values.json === true;
   const { root, cfg } = loadTrackerProject(cwd, 'tracks');
 
-  if (!insideRepo(root, cfg.lang)) {
+  const rev = repoRevParse(root, ['--show-toplevel'], cfg.lang);
+  if (!rev) {
     throw new CliError(msg(cfg.lang,
       'there is no git repository: worktrees and run branches cannot be listed'));
   }
-  const top = git(root, ['rev-parse', '--show-toplevel']);
-  if (top.status !== 0) throw new CliError(`git rev-parse --show-toplevel: ${gitCause(top, cfg.lang)}`);
-  const here = top.stdout.trim();
+  const here = (rev[0] ?? '').trim();
   const current = git(root, ['branch', '--show-current']);
   const currentBranch = current.status === 0 ? current.stdout.trim() : '';
 
   const entries = [];
   const seenBranch = new Set<string>();
-  for (const wt of worktrees(root, cfg.lang)) {
+  for (const wt of worktrees(root, cfg.lang, true)) {
     if (isSameTree(wt.path, here)) continue;
     // A detached worktree is measured by `HEAD <sha>` from porcelain: no branch, but work in it.
     const ref = wt.branch ?? wt.head;

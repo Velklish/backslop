@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CliError, gitCause, insideRepo, isSameTree, lsFiles, porcelainPaths } from '../../../dist/lib/util.js';
+import { CliError, gitCause, insideRepo, isSameTree, lsFiles, porcelainPaths, repoRevParse } from '../../../dist/lib/util.js';
 import { scannedCode } from '../../contract/validation/comment-scan.mjs';
 import { gitAll, makeProject, put, runGit as run } from '../../support/project.mjs';
 
@@ -100,6 +100,28 @@ test('scannedCode: a staged non-ASCII file is judged, a tracked file deleted fro
   run(root, ['add', 'lib']);
   rmSync(path.join(root, 'lib/gone.js'));
   assert.deepEqual(scannedCode(root, ['lib']), { files: ['lib/a.js', `lib/${STEM}.js`], empty: [] });
+});
+
+test('repoRevParse: returns flag lines, null outside git, and throws naming all flags on failure', { skip: process.platform === 'win32' }, (t) => {
+  const repo = makeProject(t);
+  const plain = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'backslop-plain-')));
+  const empty = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'backslop-nogit-')));
+  const shim = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'backslop-git-shim-')));
+  t.after(() => {
+    rmSync(plain, { recursive: true, force: true });
+    rmSync(empty, { recursive: true, force: true });
+    rmSync(shim, { recursive: true, force: true });
+  });
+  put(repo, 'sub/note.md', 'x\n');
+  assert.deepEqual(repoRevParse(repo, ['--show-prefix']), ['']);
+  assert.deepEqual(repoRevParse(path.join(repo, 'sub'), ['--show-prefix']), ['sub/']);
+  assert.equal(withEnv({ GIT_CEILING_DIRECTORIES: path.dirname(plain) }, () => repoRevParse(plain, ['--show-prefix'])), null);
+  assert.equal(withEnv({ PATH: empty }, () => repoRevParse(repo, ['--show-prefix'])), null);
+  writeFileSync(path.join(shim, 'git'), '#!/bin/sh\necho "fatal: failed" >&2\nexit 128\n', { mode: 0o755 });
+  assert.throws(
+    () => withEnv({ PATH: `${shim}${path.delimiter}${process.env.PATH}` }, () => repoRevParse(repo, ['--git-common-dir', '--show-toplevel'], 'en')),
+    (e) => e instanceof CliError && e.message === 'git rev-parse --is-inside-work-tree --git-common-dir --show-toplevel: fatal: failed',
+  );
 });
 
 test('gitCause: signal beats secondary EPIPE while other spawn errors keep priority', () => {

@@ -9,7 +9,7 @@ import { expectDirectory, expectProjectFile, loadTrackerProject } from './config
 import { probeSlots, renderProjectTemplate } from './templates.js';
 import { formatId, taskSubjectRe } from './ids.js';
 import { expectMovedTaskLink, findFlatTask, findTask, parseId, relocateTask, scanTasks, warnLinkedOut } from './tasks.js';
-import { CliError, git, gitCause, info, insideRepo, ok, parseCommandArgs, showPrefix, today, toPosix, warn, writeText } from './util.js';
+import { CliError, git, gitCause, info, ok, parseCommandArgs, repoRevParse, today, toPosix, warn, writeText } from './util.js';
 import { msg } from './i18n.js';
 
 export async function run(argv: string[], { cwd, lang }: CommandContext) {
@@ -130,7 +130,8 @@ function reportLinks(cfg: Config, changed: string[], dry: boolean, done: string)
 // The mechanical half of "Documentation in the same pass": docs touched by `--range` commits and
 // commits naming the task, minus tracker cards (docs/reference/02-cli.md, `archive`).
 function touchedDocs(root: string, cfg: Config, task: Task, range: string | null) {
-  if (!insideRepo(root, cfg.lang)) {
+  const rev = repoRevParse(root, ['--show-prefix'], cfg.lang);
+  if (!rev) {
     // Without a repository there is nothing to count. Silent only when no one asked for the list: a
     // given `--range` without git is a refusal, or the flag would be ignored unnoticed.
     if (range) throw new CliError(msg(cfg.lang, '--range {range}: no git repository — there is no history to read', { range }));
@@ -140,7 +141,7 @@ function touchedDocs(root: string, cfg: Config, task: Task, range: string | null
   const pathspec = [cfg.docs, `:(exclude)${cfg.docs}/backlog`, `:(exclude)${cfg.docs}/archive`];
   // The subdirectory prefix is cut by hand: `--relative` is ignored by a combined diff (`--cc`).
   // The refusal is unreachable, yet a swallowed one would silently return toplevel paths.
-  const prefix = showPrefix(root, cfg.lang);
+  const prefix = rev[0] ?? '';
   // A merge commit gives files only with `--cc`, its own edit: `-m` would take all since the fork,
   // `--first-parent` would hide branch commits from the subject match.
   const collect = (args: string[], subjectRe: RegExp | null = null) => {

@@ -252,7 +252,7 @@ test('gates: a failing git rev-parse --show-prefix in a repository refuses inste
 
     const r = await spawnCli(root, ['gates'], { env: { ...marked(root).env, PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
     assert.equal(r.code, 1, r.out);
-    assert.match(r.err, /git rev-parse --show-prefix: fatal: prefix lost/);
+    assert.match(r.err, /git rev-parse --is-inside-work-tree --show-prefix: fatal: prefix lost/);
     assert.deepEqual(ran(root), [], 'refused before the first command');
   t.after(() => rmSync(shim, { recursive: true, force: true }));
 });
@@ -268,7 +268,7 @@ test('gates: a failing --show-prefix refuses before the first command even with 
     for (const args of [['gates'], ['gates', '--json']]) {
       const r = await spawnCli(root, args, { env: { ...marked(root).env, PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
       assert.equal(r.code, 1, r.out);
-      assert.match(r.err, /git rev-parse --show-prefix: fatal: prefix lost/);
+      assert.match(r.err, /git rev-parse --is-inside-work-tree --show-prefix: fatal: prefix lost/);
       assert.equal(r.out, '', `${args.join(' ')}: no report replaced by the refusal`);
       assert.deepEqual(ran(root), [], `${args.join(' ')}: refused before the first command`);
     }
@@ -286,7 +286,7 @@ test('gates: a git failure other than no repository or no git refuses before the
 
     let r = await spawnCli(root, ['gates'], { env: { ...marked(root).env, PATH: `${shim}${path.delimiter}${process.env.PATH}` } });
     assert.equal(r.code, 1, r.out);
-    assert.match(r.err, new RegExp(escapeRe(`git rev-parse --is-inside-work-tree: ${ru(KILLED, { signal: 'SIGKILL' })}`)));
+    assert.match(r.err, new RegExp(escapeRe(`git rev-parse --is-inside-work-tree --show-prefix: ${ru(KILLED, { signal: 'SIGKILL' })}`)));
     assert.deepEqual(ran(root), [], 'refused before the first command');
 
     symlinkSync(process.execPath, path.join(empty, 'node'));
