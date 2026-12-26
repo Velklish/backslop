@@ -13,6 +13,15 @@ jobs:
         node: [26]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Exclude workspace and temp from Windows Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (Get-Command Add-MpPreference -ErrorAction SilentlyContinue) {
+            $paths = @($env:GITHUB_WORKSPACE, $env:RUNNER_TEMP, $env:TEMP, $env:TMP) | Where-Object { $_ } | Select-Object -Unique
+            Add-MpPreference -ExclusionPath $paths
+            Add-MpPreference -ExclusionProcess @('git.exe', 'node.exe')
+          }
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
