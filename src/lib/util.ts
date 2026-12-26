@@ -142,7 +142,7 @@ export function git(root: string, args: string[], opts: SpawnSyncOptions = {}): 
 export function gitCause(r: SpawnSyncReturns<string | Buffer>, lang = 'ru') {
   const stderr = (Buffer.isBuffer(r.stderr) ? r.stderr.toString('utf8') : (r.stderr ?? '')).trim();
   if (stderr) return stderr;
-  if (r.error) return r.error.message;
+  if (r.error && (!r.signal || !('code' in r.error) || r.error.code !== 'EPIPE')) return r.error.message;
   if (r.signal) return msg(lang, 'killed by {signal}', { signal: r.signal });
   return msg(lang, 'exit code {status}', { status: r.status });
 }

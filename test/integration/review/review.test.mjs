@@ -87,11 +87,12 @@ describe('CLI review', { concurrency: 3 }, () => {
       put(root, `docs/backlog/queue/BS-${i}-t.md`, ruCard(`BS-${i}`, title, { order: i * 10 }));
     }
     const child = spawn(process.execPath, [BIN, 'status', '--json'], { cwd: root });
+    const closed = new Promise((resolve) => { child.on('close', resolve); });
     await new Promise((resolve) => { setTimeout(resolve, 400); });
     const chunks = [];
     for await (const chunk of child.stdout) chunks.push(chunk);
     const out = Buffer.concat(chunks).toString('utf8');
-    const code = await new Promise((resolve) => { child.on('close', resolve); });
+    const code = await closed;
     assert.equal(code, 0);
     assert.ok(out.length > 65536, `output ${out.length} bytes — did not outgrow the buffer, the probe is idle`);
     assert.equal(JSON.parse(out).queue.length, 400);

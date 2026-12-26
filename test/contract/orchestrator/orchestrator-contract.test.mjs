@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { runShell } from '../../../dist/lib/util.js';
@@ -117,10 +118,11 @@ test('tracks --json: the worktree includes raw porcelain status columns', async 
   put(other, 'new.txt', 'new\n');
   const r = await runCli(root, ['tracks', '--json']);
   assert.equal(r.code, 0, r.err);
+  const otherPath = realpathSync.native(other).replaceAll('\\', '/');
   assert.deepEqual(JSON.parse(r.out), {
     total: 1,
     tracks: [{
-      kind: 'worktree', path: other.replaceAll('\\', '/'), branch: 'track-a', head, merged: true,
+      kind: 'worktree', path: otherPath, branch: 'track-a', head, merged: true,
       pending: [], dirty: [' M a.txt', '?? new.txt'], prunable: false, locked: false,
     }],
   });

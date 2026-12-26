@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CliError, insideRepo, isSameTree, lsFiles, porcelainPaths } from '../../../dist/lib/util.js';
+import { CliError, gitCause, insideRepo, isSameTree, lsFiles, porcelainPaths } from '../../../dist/lib/util.js';
 import { scannedCode } from '../../contract/validation/comment-scan.mjs';
 import { gitAll, makeProject, put, runGit as run } from '../../support/project.mjs';
 
@@ -100,4 +100,12 @@ test('scannedCode: a staged non-ASCII file is judged, a tracked file deleted fro
   run(root, ['add', 'lib']);
   rmSync(path.join(root, 'lib/gone.js'));
   assert.deepEqual(scannedCode(root, ['lib']), { files: ['lib/a.js', `lib/${STEM}.js`], empty: [] });
+});
+
+test('gitCause: signal beats secondary EPIPE while other spawn errors keep priority', () => {
+  const epipe = Object.assign(new Error('spawnSync git EPIPE'), { code: 'EPIPE' });
+  const timeout = Object.assign(new Error('spawnSync git ETIMEDOUT'), { code: 'ETIMEDOUT' });
+  assert.equal(gitCause({ status: null, signal: 'SIGKILL', error: epipe, stderr: '' }, 'en'), 'killed by SIGKILL');
+  assert.equal(gitCause({ status: null, signal: 'SIGTERM', error: timeout, stderr: '' }, 'en'), 'spawnSync git ETIMEDOUT');
+  assert.equal(gitCause({ status: null, signal: null, error: epipe, stderr: '' }, 'en'), 'spawnSync git EPIPE');
 });
