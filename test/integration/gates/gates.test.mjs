@@ -655,7 +655,7 @@ test('gates: the outcome tells code, signal and no-start apart; the gate line fo
     assert.match(r.err, new RegExp(`^✖ node -e "process\\.exit\\(3\\)" — ${escapeRe(ru('exit code {status}', { status: 3 }))}, \\d+ ms$`, 'm'));
 
     if (process.platform !== 'win32') {
-      withGates(root, ['node -e "process.kill(process.pid, \'SIGTERM\')"']);
+      withGates(root, ['exec node -e "process.kill(process.pid, \'SIGTERM\')"']);
       r = await spawnCli(root, ['gates', '--json']);
       assert.equal(r.code, 1);
       const killed = JSON.parse(r.out).gates[0];
