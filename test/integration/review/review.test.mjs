@@ -82,7 +82,7 @@ describe('CLI review', { concurrency: 3 }, () => {
   // Its own limit: a direct `node --test <file>` gets no --test-timeout from npm test.
   test('status --json arrives whole through a pipe that is read late', { timeout: 20000 }, async (t) => {
     const root = makeProject(t, { lang: 'ru', git: false });
-    const title = 'A long title so that the output outgrows the pipe buffer '.repeat(4);
+    const title = 'A long title so that the output outgrows the pipe buffer '.repeat(60);
     for (let i = 1; i <= 400; i += 1) {
       put(root, `docs/backlog/queue/BS-${i}-t.md`, ruCard(`BS-${i}`, title, { order: i * 10 }));
     }
@@ -94,7 +94,7 @@ describe('CLI review', { concurrency: 3 }, () => {
     const out = Buffer.concat(chunks).toString('utf8');
     const code = await closed;
     assert.equal(code, 0);
-    assert.ok(out.length > 65536, `output ${out.length} bytes — did not outgrow the buffer, the probe is idle`);
+    assert.ok(out.length > 1_000_000, `output ${out.length} bytes — did not outgrow the buffer, the probe is idle`);
     assert.equal(JSON.parse(out).queue.length, 400);
   });
 
