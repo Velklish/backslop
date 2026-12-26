@@ -1,43 +1,26 @@
-# ADR-050: Tasks and decisions live as files; a task's status is its directory
+# ADR-050: Process records
 
 **Status:** Accepted
-**Date:** 2026-09-29
-**Deciders:** Velklish
-
-## Context
-
-A project needs a task tracker and a decision log that live next to the code, that an agent reads without any service, and that do not conflict when parallel branches work at once. A single list file conflicts on every take and every close, and its "next free number" line conflicts always. Decisions scattered over chats are not found when they are needed.
-
-## Options
-
-- **One task-list file or an index** — every take, close and reorder edits the same lines, so parallel branches conflict on it.
-- **An external tracker** — an agent cannot read it offline or from a checkout, and the decision history leaves the repository.
 
 ## Decision
 
-The role split and commit strategy below are the recommended workflow. Projects that choose [tracker mode](adr-060-workflow-selection.md) still use the same files, commands and integrity checks without installing that procedure.
+Tasks, decisions and documentation live as ordinary repository files. A task's
+directory is its status. The worker implements and verifies; the approver
+accepts and closes; an orchestrator assigns tracks. Steps 4–5 of the managed
+procedure document only public contracts, CLI/config/schema behavior and
+behavior changes.
 
-- **A task is one file** `<PREFIX>-N[.k]-<slug>.md` (`taskFileRe` in `lib/tasks.js`): the prefix follows `PREFIX_RE` in `lib/config.js`, the slug is lower-case Latin letters and digits joined by hyphens (`SLUG_SRC` in `lib/ids.js`). Its first line is `# <id> · <title>`, and the heading names the same number as the file name (lint gate 2, `lintTaskFiles` in `lib/lint.js`).
-- **The status is the directory** under `<docs>/backlog/`: `triage`, `queue`, `active`, `deferred`, `minor` (`STATUSES` in `lib/config.js`). The backlog holds these five directories and `README.md` and nothing else — no index file (gate 3, `lintBacklogLayout`); a status directory holds only task files (gate 2). `new <slug>` creates a task in `triage/`, `--queue` puts it in `queue/`, `--minor` in `minor/`.
-- **The list is a command.** `status` prints active, queue by rank, deferred, triage, minor by scope and the archive count, read from disk each time (`collectStatus` in `lib/status.js`); `status --json` gives the same content to orchestrators and scripts. Queue rank is a field of each queued file ([the queue-order ADR](adr-049-queue-order.md)).
-- **A status change is `mv`** (`lib/mv.js`): `git mv` for a tracked file, a plain rename for an untracked file or outside git, any other git failure refuses before the move (`moveFile` in `lib/tasks.js`). The move rewrites the task's outgoing links and incoming links in every markdown file of the repository except owned adapter outputs (`relocateTask`). The fields a status owns move with it: Order and Previous order for `queue/`, a Taken date set on entering `active/` and removed on leaving, a Deferred section added on entering `deferred/` when missing, the minor form with Cost and Evidence for `minor/` ([the findings ADR](adr-047-findings.md)). Gate 4 (`lintStatusFields` in `lib/lint.js`) requires what each status needs — an integer, unique Order in `queue/`, a Taken date in `active/`, a filled Deferred section in `deferred/`, Cost and Evidence in `minor/` — and refuses a repeated field line; it warns about an Order outside `queue/` and a Previous order inside it ([the queue-order ADR](adr-049-queue-order.md)). `archive` is not a status: `mv N archive` is refused, and an archived task is not moved by `mv`.
-- **Closing is two steps.** `archive N` moves the file to `<docs>/archive/<id>-<slug>/task.md`, rewrites links and adds a `result.md` stub the approver completes (`lib/archive.js`); `fold N` then turns that directory into a line of `<docs>/archive/LOG.md` ([the closed-task journal ADR](adr-044-closed-task-journal.md)). An unfolded archive directory is legal for as long as it stays (gate 5). Minor entries close into a batch task instead of one by one ([the findings ADR](adr-047-findings.md)).
-- **Numbers are counted, and handed out under a lock.** `new` takes the next number over `scanTasks` — the status directories, archive directories with their batch `minor/`, journal lines — plus `foreignTaskIds`: other worktrees on disk and every local branch, read through `git ls-tree` and that branch's journal (`createTask` in `lib/tasks.js`). Clones and remote branches are not seen. The scan, the number, the Order renumbering of the neighbours and the card write are one operation under the lock file `backslop-new.lock` in the git common directory (`withNumberingLock` in `lib/lock.js`), so the sibling worktrees of one repository get different numbers, a finding's sub-id included. A caller that finds the lock taken polls for 10 seconds and then counts again over what the holder wrote; if the lock is still not free it refuses, naming the file and how to delete it, and writes nothing. A lock older than 60 seconds is stale, and the next caller takes it over: a stale observation never removes a lock, because the caller first claims that exact lock with a claim file named by the lock's content, re-reads the lock, and then renames its own file over it, so the lock path is never free during the takeover and a lock taken later, with other content, is left alone. A claim file older than 60 seconds belongs to a dead claimant, and the next caller takes the next numbered claim of the same lock. A lock file that cannot be created, written or replaced refuses at once with the path and the cause. Without git there is no lock, and the number is counted as before. A card whose path already exists is refused, never overwritten. `<PREFIX>-7` and `<PREFIX>-007` are the same number, and gate 2 refuses a number used twice.
-- **The change procedure and the roles** — worker (take, change, document, gates) and approver (accept and archive, triage review, commit) — live in the AGENTS.md block that `init` writes (`templates/agents-section.md` and its English twin); the details live in the skills `backslop-task` (one task), `backslop-batch` (a worker run by tracks) and `backslop-seed` (documentation after installation).
-- **Run planning is one commit.** The tasks a run creates (`new` per task) and the track it takes (one `mv N M K active`) are committed together, with only those planning changes. A task taken later joins the next planning or acceptance commit; it gets no standalone take commit. An acceptance may absorb a separate planning or take commit only when it took that task alone, contains only its creation and take, and nothing landed after it; other planning commits stay in history. No reset crosses earlier acceptances and no squash follows a fold.
-- **Gates are the `gates` list** of `backslop.json`, by default the one entry `<cli> lint` (`loadConfig` in `lib/config.js`), and `<cli> gates` runs exactly that list; lint is not run a second time beside it (the gates runner ADR).
-- **The command-line contract.** Every command parses its arguments strictly (`parseCommandArgs` in `lib/util.js`): an unknown flag and an extra positional argument are refused with exit code 1, and the extra positional is refused even next to `--help`. The refusal speaks the project language when a config is found (`projectHintsOrNull` in `lib/config.js`) and English outside a project. `status --json` prints `null` for a blank field — title, created, taken, deferred reason, order, scope, cost — never an empty string.
-- **Decisions are ADR files** `adr-NNN-<slug>.md` in `<docs>/adr/`. `adr <slug>` renders the project's ADR template with the next number, the largest existing one plus one (`lib/adr.js`), and does not write the table row: the topic and status wording belong to the author. Gate 8 (`lintAdrIndex`) requires every ADR file to be linked from `<docs>/README.md`, its name to match the pattern, its number to be unique, and a `**Status:**` line whose first word is `Proposed` or `Accepted` and which names no other ADR; an ADR has at most one table row there, and when the table has a Status column, the row's cell equals that word; a `[TODO]` placeholder line in an ADR is an error ([the placeholder ADR](adr-056-adr-placeholder-gate.md)). `init` finds the project's process ADR by the slug `process` and renders one from the template only when none exists.
-- **One ADR per topic, current decisions only.** A new decision on a question already decided rewrites that question's ADR in place: same number, the rationale that still holds, the consequences of the change. An ADR that no longer governs anything is deleted, its table row goes with it, and nothing cites its number; a chain of ADRs on one question is folded into its highest number. There is no "superseded" status and no "superseded by" chain.
+An ADR is warranted when a choice is hard to reverse, surprising without
+context and contains a genuine trade-off. The lightweight `backslop-writer`
+checks that current docs match code and applies the technical-writing checklist;
+it does not create process ledgers.
 
 ## Consequences
 
-For tracked status moves, `mv` stages the complete moved cards after every move, link rewrite and queue renumbering finishes: a later move may still change an earlier card's fields and links. The new tracking checks and staging use literal Git pathspecs, so a directory name containing brackets cannot match another path. A commit of the index alone must carry the fields required by the new statuses. This stages any existing edits in those cards too. Edits to files not moved by this call and queue reordering without a move stay unstaged; an untracked card is not added to the index. The staging boundary belongs to `mv`, not to `relocateTask`, which is shared with archive operations.
+Git remains the storage and review boundary. A reader can inspect a task or
+decision without a service, while lint enforces the structural parts of the
+format.
 
-- A move touches more than one file: every file that links to the task, and in the queue the other queue files a renumbering rewrites. Parallel branches conflict there too, not only on the same task.
-- Seeing the queue costs a command; opening the backlog README shows no list.
-- Lint holds links, numbers, the backlog layout and the fields each status requires; the quality of a task's text and of its result stays with the author.
-- Gate 8 reads the Status line of every ADR and the Status column of the index: a replaced status, a status line naming another ADR, a second row and a cell that drifts from the file are errors, and so is a left placeholder ([the placeholder ADR](adr-056-adr-placeholder-gate.md)). Whether the decision text is still true stays with the author.
-- A number taken only in a clone or on a remote branch is not seen, so two machines can still create the same number; lint reports the duplicate once both reach one tree.
-- A `new` that finds the numbering lock taken waits up to 10 seconds. A process killed while holding the lock leaves the file; the next `new` takes it over after 60 seconds, or the user deletes it earlier. The lock is by age, not by process liveness: a holder that runs longer than a minute, or a claimant stopped for longer than a minute between its re-read and its rename, can lose the lock to a second allocator.
-- Rewriting an ADR in place loses no history: the earlier text stays in git.
+Numbering is sequential: `new` waits 10 seconds for `backslop-new.lock`, and can
+claim a lock older than 60 seconds after rechecking its identity; this is a
+stale-lock claim, not an unconditional takeover.

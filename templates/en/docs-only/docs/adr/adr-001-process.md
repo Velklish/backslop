@@ -1,17 +1,16 @@
-# ADR-{{adrNumber}}: Keep project documentation with the code
+# ADR-{{adrNumber}}: Documentation process
 
 **Status:** Accepted
-**Date:** {{date}}
-**Deciders:** the project owner
+**Deciders:** owner
 
 ## Context
 
-Readers need to find current behaviour, decision rationale and the project's vocabulary without relying on a particular tool or service.
+Documentation describes current code and carries evidence. `{{cli}} init` refreshes the managed block in `AGENTS.md`. A living document is at most 64 KB.
 
 ## Decision
 
-Keep the [documentation index](../README.md), [subsystem reference](../reference/README.md), decisions and [glossary](../GLOSSARY.md) in this repository. Cite the source of each claim and distinguish what has not been verified.
+Document public contract, CLI, config, schema, or behaviour changes in the same pass. Create an ADR only for a hard-to-reverse, surprising choice with a genuine trade-off. `GLOSSARY.md` defines terms, `Code`, definitions <= 280 characters, and unconditional `Retired terms`.
 
 ## Consequences
 
-- `{{cli}} lint` checks the structure, not the truth of an explanation. Authors check documentation against code and other evidence when behaviour changes.
+`quote:` checks target source and config; Markdown-to-Markdown is not used. The optional `backslop-writer` skill can be installed at project scope.

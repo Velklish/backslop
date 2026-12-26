@@ -1,8 +1,6 @@
-# Closed task journal
+# Archive log
 
-One line per task: number with slug, closing date, outcome, body revision, and title. The revision names the commit `show N` reads the body from, which may include edits made after closure. The body is not in the tree — the definition and the result live in git, and `node bin/backslop.js show N` retrieves them. Lines are appended at the end: a single fold adds the task and its batch entries, a bulk fold orders top-level tasks by closing date, equal dates by number. Each batch's minor entries follow its line in numeric order.
-
-An `—` outcome means that `result.md` did not name one. An `—` commit means that the body is in no revision the line could name. After `node bin/backslop.js fold N` it is only in the message of the fold commit, so commit the draft, and `show` finds it by the task section in a commit message, then by the `BS-N:` subject. After a bulk fold the body was not in history: it is in the draft if `--embed-missing` was given, and otherwise it is lost.
+`node dist/bin/backslop.js fold N` adds one line per closed task here. A header keeps number, slug, date, outcome, revision, and title; minor entries stay beside their parent.
 
 - <a id="bs-1"></a>`BS-1-english-layer` · 2026-09-03 · completed · `4a5418dd909f78137bf2e5bafc4715068efb5b4b` · English layer: templates, skills and README
 - <a id="bs-2"></a>`BS-2-npm-publish` · 2026-09-03 · completed · `4a5418dd909f78137bf2e5bafc4715068efb5b4b` · Prepare an npm release
@@ -485,3 +483,8 @@ An `—` outcome means that `result.md` did not name one. An `—` commit means 
 - <a id="bs-262"></a>`BS-262-task-worktree-cleanup` · 2026-12-03 · completed · `1740326946` · Remove the task worktree and branch as the last acceptance step
 - <a id="bs-263"></a>`BS-263-verify-fold-draft-before-publication` · 2026-12-03 · completed · `1740326946` · Verify folded task bodies before publication
 - <a id="bs-264"></a>`BS-264-resume-task-cherry-pick-after-conflict` · 2026-12-03 · completed · `1740326946` · Account for remaining task commits after a cherry-pick conflict
+- <a id="bs-265"></a>`BS-265-remove-changelog-mechanism` · 2026-12-26 · completed · — · Remove the CHANGELOG mechanism, rely on git tags and history
+- <a id="bs-127.1"></a>`BS-127.1-release-npm-spawn-on-windows` · 2026-12-26 · completed · — · Release script may not find npm on Windows
+- <a id="bs-138.1"></a>`BS-138.1-windows-npx-launcher-unverified` · 2026-12-26 · completed · — · The npx.cmd launcher and the 13 unskipped upgrade tests were never run on Windows
+- <a id="bs-169.1"></a>`BS-169.1-windows-draft-recipe-powershell` · 2026-12-26 · rejected · — · Verify the BACKSLOP_DRAFT recipe in supported Windows Git Bash
+- <a id="bs-215.1"></a>`BS-215.1-local-hook-windows-launcher-check` · 2026-12-26 · rejected · — · Local hook launcher check on Windows is unverified

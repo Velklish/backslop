@@ -1,12 +1,12 @@
 {
   "prefix": "BS",
   "docs": "docs",
-  "cli": "node bin/backslop.js",
+  "cli": "node dist/bin/backslop.js",
   "gates": [
-    "node bin/backslop.js lint",
+    "npm run build",
+    "node dist/bin/backslop.js lint",
     "npm test"
   ],
-  "version": "1.1.1",
-  "lang": "en",
-  "tools": []
+  "version": "2.0.0",
+  "lang": "en"
 }

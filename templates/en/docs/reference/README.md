@@ -1,7 +1,6 @@
 # Reference
 
-How {{project}} works today — from the code, not intention. Intent and rationale are in [ADRs](../README.md); this reference describes only the behaviour of the running version. It is organised by subsystem so each file can be edited independently. The “Scope” field of tasks links here.
+Current behaviour of {{project}}, derived from source and configuration. Add one short page per subsystem and link it here.
 
-| Section | About |
+| Section | Purpose |
 |---|---|
-| [TODO: 01-overview.md] | [TODO: what it is, what it consists of, entry points] |

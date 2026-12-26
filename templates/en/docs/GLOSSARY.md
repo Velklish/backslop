@@ -1,14 +1,11 @@
 # Glossary
 
-The normative vocabulary for {{project}}. Project texts use only names from this glossary: one concept, one name. When a second spelling appears, either add it to “Retired terms” as a replacement or remove it from the text.
-
-The “Term” column is the spelling in project prose; EN is the identifier in code, for example `booking` in prose and `Reservation` in code. Evidence identifies where the term lives: a file path, table, event, or document. A term without evidence is a hypothesis and is marked `[?]` until the owner confirms it.
+Normative terms for {{project}}. A definition describes the implementation, is at most 280 characters, and has evidence: a path, identifier, or command. Mark missing evidence `[?]`. The `Retired terms` table is unconditional.
 
 ## Terms
 
-| Term | EN | Definition | Evidence |
+| Term | Code | Definition | Evidence |
 |---|---|---|---|
-| [TODO: term] | | | |
 
 ## Retired terms
 

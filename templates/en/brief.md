@@ -26,11 +26,11 @@ Close what is named yours by your own decision and write that decision into the 
 
 {{gates}}
 
-Documentation goes in the same pass: the reference for the subsystem you touched, the README, the CHANGELOG. An undocumented change counts as unfinished. A documentation fix carries a check that fails on the old text: a `quote:` block, a test or a lint rule; name it in the result.
+Documentation goes in the same pass: the reference for the subsystem you touched, the README, the release history. An undocumented change counts as unfinished. A documentation fix carries a check that fails on the old text: a `quote:` block, a test or a lint rule; name it in the result.
 
 ## How to work
 
-- **Commit to your branch immediately**, without waiting for acceptance: commits per task, each prefixed `{{prefix}}-N:` — including review fixes and your task's CHANGELOG entry. That is how acceptance squashes by task. Nothing may be uncommitted when you report.
+- **Commit to your branch immediately**, without waiting for acceptance: commits per task, each prefixed `{{prefix}}-N:` — including review fixes and your task's release history entry. That is how acceptance squashes by task. Nothing may be uncommitted when you report.
 - **Do not push.** Decision points go to the orchestrator, never to the owner directly.
 - **Do not touch status directories or `archive/`**: the approver closes tasks and edits file text in those directories; the worker sends the wording in the result. The only exception is a new finding: the worker creates it as a separate file with `{{cli}} new <slug> --parent N[.M]` (with `--minor --evidence "…"` for minors; a hypothesis as in the next bullet) on their branch; the worker does not edit an existing card. Moving a file between status directories or `archive/` is not the worker’s move.
 - **Findings carry a cost label, and the label decides the route**: fix `critical` now within your boundaries, in another track's files message the orchestrator at once without waiting for the result; fix `major` within your task's “Scope” now and name it in the result; file `major` outside it with `{{cli}} new <slug> --parent N[.M]`, then fill the `Evidence:` line of its Context; file `minor` with `{{cli}} new <slug> --parent N[.M] --minor --evidence "…"`; a `major` or `critical` hypothesis is filed with `{{cli}} new <slug> --parent N[.M] --minor --cost <level> --hypothesis --evidence "…"`, and only a minor finding uses plain `--minor --evidence`; evidence is required, and anything unverified is written as an assumption. A finding left in the conversation is lost.{{probeBullet}}

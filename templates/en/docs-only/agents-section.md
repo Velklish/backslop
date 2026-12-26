@@ -1,11 +1,18 @@
 <!-- backslop:start -->
-## Project documentation — backslop
+## Documentation and decisions — backslop
 
-This project uses `workflow: docs-only` in `backslop.json`. Start at [the documentation index]({{docs}}/README.md) for subsystem reference, decisions and glossary. Use `{{cli}} adr <slug>` for a decision, then link it from the index. Keep evidence with the text: a source path, command output or measurement. Label what you could not verify.{{hooksRule}}
+Read `cli`, `docs`, and `prefix` in `backslop.json`.
 
-**Agent startup.** Read `tools` and `cli` in `backslop.json`. If your harness is selected, run `{{cli}} lint --require-adapter <tool>` from the project root (`claude`, `cursor` or `codex`). If this adapter's outputs are missing or invalid, use `{{cli}} init` without selection flags, then repeat the check. Report unsafe paths or foreign files; do not overwrite them. Use the configured CLI as written and do not add an unselected adapter.
+**Documentation procedure.** This workflow keeps documentation and decisions
+without task directories:
 
-**Documentation work.** Run `{{cli}} seed --scan` for inventory candidates. If an adapter is selected, use `backslop-seed` to populate the docs and `backslop-writer` to check currency and style. Return a standalone report with evidence, open questions and checks not run. Use `{{cli}} lint` for structural checks; it does not verify claims against code. A documentation fix needs a check that fails on the old text where feasible; say when only a manual check was possible.
+1. Read the project rules and the existing documentation index.
+2. Inventory source, config, commands, tests, and decisions.
+3. Record terms with short definitions and source evidence.
+4. Add or update ADRs and link each one from the index.
+5. Keep links, headings, examples, and terminology consistent.
+6. Run `{{cli}} lint` after documentation changes.
+7. Report commands, exit codes, unknowns, and findings directly in the docs set.
 
-**Talking to the owner.** Ask only what the sources do not answer. State the question, why it matters, and what each answer would change.
+Preserve authored files and do not invent facts to fill missing evidence.
 <!-- backslop:end -->

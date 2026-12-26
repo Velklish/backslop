@@ -1,11 +1,18 @@
 <!-- backslop:start -->
 ## Tasks and decisions — backslop
 
-This project uses the tracker without the recommended workflow. Read `{{docs}}/backlog/README.md` and `{{docs}}/archive/README.md` for the tracker requirements. Use the exact `cli` in `backslop.json`: `{{cli}} status` lists tasks (prefix `{{prefix}}`), `{{cli}} lint` checks the records, and `{{cli}} gates` runs the configured checks. Use `{{cli}} upgrade` when you decide to update.{{hooksRule}}
+Read `cli`, `docs`, and `prefix` in `backslop.json`.
 
-**Agent startup.** If `tools` in `backslop.json` selects your harness, run `{{cli}} lint --require-adapter <tool>` at the project root, with `claude`, `cursor` or `codex`. If this adapter's outputs are missing or invalid, run `{{cli}} init` without flags and repeat the check. If they pass, do not reinitialize because another adapter failed; diagnose other adapters separately with `{{cli}} lint --require-adapters`. Fix unrelated lint errors separately. An unselected harness or `tools: []` does not select an adapter.
+**Tracker procedure.** Use the configured CLI to keep task records current:
 
-A missing CLI, denied access, invalid config, unsafe path or foreign-file conflict is a blocker. Report the exact command and refusal; do not substitute another CLI, overwrite foreign files or install globally. Selected adapters install `backslop-seed` to populate documentation. If it is not discovered automatically, read `.claude/skills/backslop-seed/SKILL.md`, `.cursor/rules/backslop-seed.mdc` or `.agents/skills/backslop-seed/SKILL.md` for your harness.
+1. Inspect the queue with `{{cli}} status`.
+2. Create records with scope, cost, criteria, and evidence.
+3. Keep status, order, dependencies, and links accurate.
+4. Make small reversible changes and update affected docs.
+5. Run `{{cli}} lint` after documentation or record changes.
+6. Run `{{cli}} gates` before hand-off and report exit codes.
+7. Commit as `{{prefix}}-N: ...` and report remaining gaps.
 
-**Talking to the owner.** When asking about a project decision, say what is being decided, why it matters and what each answer changes. When referring to a task, give its number and title together.
+Preserve authored files, archive records only through the documented commands,
+and state unknown results instead of guessing.
 <!-- backslop:end -->

@@ -1,7 +1,6 @@
 # Reference
 
-How {{project}} works today. Write from source evidence, distinguish observed behaviour from proposals, and put decision rationale in [ADRs](../README.md). Link each subsystem only after its page exists.
+Current behaviour of {{project}}, derived from source and configuration. Add one short page per subsystem and link it here.
 
-| Section | About |
+| Section | Purpose |
 |---|---|
-| [TODO: subsystem] | [TODO: responsibilities, entry points and evidence] |

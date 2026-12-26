@@ -1,7 +1,6 @@
-# Справочник
+# Reference
 
-Как {{project}} работает сейчас. Опирайся на источники, отличай наблюдаемое поведение от предложений, а обоснования решений записывай в [ADR](../README.md). Добавляй ссылку на подсистему только после появления страницы.
+Current behaviour of {{project}}, derived from source and configuration. Add one short page per subsystem and link it here.
 
-| Раздел | О чём |
+| Section | Purpose |
 |---|---|
-| [TODO: подсистема] | [TODO: обязанности, точки входа и улики] |

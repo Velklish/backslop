@@ -1,11 +1,7 @@
 node_modules/
+dist/
 .DS_Store
+.agent/
 
 # Agent working copies: a full checkout of a subagent's branch, not an adapter output.
 .claude/worktrees/
-
-# backslop adapter outputs; harness directories remain available for custom files.
-.claude/skills/backslop-*
-.cursor/rules/backslop-*
-.agents/skills/backslop-*
-/CLAUDE.md

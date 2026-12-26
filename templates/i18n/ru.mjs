@@ -1,6 +1,10 @@
 // The Russian text of the CLI for `lang: ru` projects. Each message is keyed by its English
-// source text in lib/; `{name}` takes the param of that name (lib/i18n.js).
+// source text in src/lib/; `{name}` takes the param of that name (src/lib/i18n.ts).
 export const messages = {
+  '{rel}: symlink must resolve inside the project to the same file': '{rel}: символическая ссылка должна вести к тому же файлу внутри проекта',
+  '{rel}: symlink must resolve inside the project': '{rel}: символическая ссылка должна вести внутрь проекта',
+  'link ROLES.md from {docs}/README.md so lint can reach it': 'добавь ссылку на ROLES.md в {docs}/README.md, чтобы lint нашёл документ',
+  'glossary ## Terms table requires Definition and Evidence columns': 'в таблице «Термины» глоссария нужны столбцы «Определение» и «Улика»',
   '{config}: completionRules must be an array of distinct rule names: {rules}; use [] for no rules':
     '{config}: completionRules должен быть массивом неповторяющихся имён правил: {rules}; [] не включает ни одного правила',
   '{id} — {title}: support and no known gaps recorded; not independently verified':
@@ -34,29 +38,8 @@ export const messages = {
   'NO_KNOWN_GAPS must be the only content and stand on its own line': 'NO_KNOWN_GAPS должен стоять на отдельной строке без другого содержимого раздела',
   'result still contains a [TODO] stub': 'в результате осталась заглушка [TODO]',
   'no explicit outcome recorded': 'явный исход не записан',
-  // lib/adapters.js
-  'adapter path escapes the project root: {file}': 'adapter path выходит за корень проекта: {file}',
-  'adapter path contains a symlink: {link}': 'adapter path содержит symlink: {link}',
-  '{message} — backslop neither writes nor removes files through a foreign link. Replace the harness root with a plain directory or deselect the {tool} adapter: --tools without it, or --tools none if no other adapters are selected': '{message} — сквозь чужую ссылку backslop не пишет и не снимает файлы. Замени корень harness обычным каталогом или сними adapter {tool}: --tools без него, либо --tools none, если других adapters нет',
-  'a file sits where the adapter output path needs a directory: {rel}': 'на пути adapter output файл вместо каталога: {rel}',
-  'template {template}: the frontmatter description is not a valid JSON string': 'шаблон {template}: description во фронтматтере — не JSON-строка',
-  'a scalar continued on the next line': 'скаляр с продолжением на следующей строке',
-  'template {template}: the frontmatter description is written as {form}; only a plain scalar, a one-line quoted string or a | block is read': 'шаблон {template}: description во фронтматтере записан формой {form}, а читается только плоский скаляр, строка в кавычках на одной строке или блок |',
-  'owned adapter output is not a file: {outRel}': 'owned adapter output не является файлом: {outRel}',
-  'files without the {marker} marker sit at adapter output paths and were not overwritten: {foreign}; the backslop skill is not installed there — remove or rename the file and rerun init, or deselect the adapter': 'на путях adapter outputs лежат файлы без маркера {marker} — не переписаны: {foreign}; скилл backslop на этом пути не установлен — убери или переименуй файл и повтори init, либо сними adapter',
-  '; a vendored skill with a foreign LICENSE or SOURCE.md is not laid out at all, so it never ships without its licence: {skippedSkills}': '; вендоренный скилл с чужим LICENSE или SOURCE.md не разложен целиком, чтобы не лечь без лицензии: {skippedSkills}',
-  'files without the {marker} marker sit at adapter output paths and were left as is: {foreign}': 'на путях adapter outputs лежат файлы без маркера {marker} — оставлены как есть: {foreign}',
-  'not selected': 'не выбран',
-  'created with @AGENTS.md': 'создан с @AGENTS.md',
-  'symlink to AGENTS.md': 'симлинк на AGENTS.md',
-  'present': 'есть',
-  'custom file preserved': 'пользовательский файл сохранён',
-  'CLAUDE.md has no “@AGENTS.md” import line — add it, the backslop block is in AGENTS.md': 'в CLAUDE.md нет строки импорта «@AGENTS.md» — добавь её, блок backslop лежит в AGENTS.md',
-  // lib/adr.js
-  'slug is required: {cli} adr <slug> [--title "…"]': 'нужен slug: {cli} adr <slug> [--title "…"]',
   'slug “{slug}”: use lowercase Latin letters, digits, and hyphens between words': 'slug «{slug}»: латиница в нижнем регистре, цифры и дефисы между словами',
   'link the ADR from {docsReadme} or lint will fail; a table row is conventional': 'добавь ссылку на ADR из {docsReadme} — без неё lint красный; строка таблицы — соглашение оформления',
-  // lib/archive.js
   'task number is required: {cli} archive <N> [--dry-run] [--range <base>..HEAD] | {cli} archive <N.k> --into <M>': 'нужен номер задачи: {cli} archive <N> [--dry-run] [--range <база>..HEAD] | {cli} archive <N.k> --into <M>',
   '--range expects revisions: <base>..HEAD': '--range ждёт ревизии: <база>..HEAD',
   '--range {range}: expects a range <base>..HEAD — a single revision reads the whole history up to it': '--range {range}: нужен диапазон <база>..HEAD — одна ревизия читает всю историю до неё',
@@ -82,23 +65,17 @@ export const messages = {
   '--dry-run: nothing was written': '--dry-run: ничего не записано',
   'would update links in {changed} files': 'ссылки поправились бы в файлах: {changed}',
   '--range {range}: no git repository — there is no history to read': '--range {range}: репозитория git нет — считать историю нечем',
-  '--range {range}: git log: {cause}': '--range {range}: git log: {cause}',
+  '--range {range}: git log: {cause}': '--range {range}: ошибка git log — {cause}',
   'commits naming the task were not read: git log: {cause}': 'коммиты с номером задачи не прочитаны: git log: {cause}',
-  // lib/brief.js
   'missing or blank brief slots: {flags}': 'пропущенные или пустые слоты брифа: {flags}',
   'unresolved [TODO marker on brief lines: {lines}': 'остался маркер [TODO в строках брифа: {lines}',
   'brief --require-complete refused: {problems}; stdout is empty': 'brief --require-complete отказал: {problems}; stdout пуст',
-  'task numbers are required: {cli} brief <N…> [--track "…"] [--neighbour "path=track"] [--entry "…"] [--autonomy "…"] [--handover "…"] [--measurements] [--require-complete]': 'нужны номера задач: {cli} brief <N…> [--track "…"] [--neighbour "путь=track"] [--entry "…"] [--autonomy "…"] [--handover "…"] [--measurements] [--require-complete]',
   'task {id} was not found in any status directory or the archive': 'задачи {id} нет ни в одном каталоге статуса и в архиве',
   '{id} is archived without task.md — there is no definition for the brief to take': '{id} в архиве без task.md — постановки нет, брифу нечего взять',
   '[TODO: track title in 2–5 words]': '[TODO: заголовок track’а в 2–5 слов]',
-  '[TODO: where the subject lives and what to read first — `--entry "lib/guard.js, then docs/reference/03-cli.md"`. Without a map the participant looks for the subject itself and pays for it in recon turns.]': '[TODO: где лежит предмет и с чего начинать чтение — `--entry "lib/guard.js, затем docs/reference/03-cli.md"`. Без карты участник ищет предмет сам и платит за это ходами разведки.]',
-  '[TODO: what the participant closes by its own decision and what it brings to the orchestrator — `--autonomy "…"`. Without this list a fork leaves as a question on the bus and the participant waits for the answer.]': '[TODO: что участник закрывает своим решением, с чем идёт к оркестратору — `--autonomy "…"`. Без этого списка развилка уходит вопросом на шину, а участник ждёт ответа.]',
-  '[TODO: the gate protocol and the header of the report — `--handover "…"`. The template sets the structure, the caller supplies the content: the format of those two lives outside backslop.]': '[TODO: протокол гейта и шапка отчёта — `--handover "…"`. Структуру задаёт шаблон, содержание подставляет вызывающий: формат этих двух вещей живёт не в backslop.]',
   'probe is not declared in {config}: the brief names no mutation-probe command — declare it in probe or name it in the brief yourself': 'probe в {config} не объявлен: команды мутационной пробы в брифе нет — объяви её полем probe или назови в брифе сам',
   'Pinned CLI {cli} predates 0.10.0 and lacks `new --minor --evidence` named in the brief; run `{cli} upgrade`.': 'Пин {cli} старше 0.10.0: в нём нет `new --minor --evidence`, названной в брифе; выполни `{cli} upgrade`.',
   'File: `{rel}`': 'Файл: `{rel}`',
-  '[TODO: which directories are yours. Name neighbouring tracks explicitly — `--neighbour "test/=tests"`: a ban without a neighbour’s name invites the worker to work around it.]': '[TODO: какие каталоги твои. Соседние track\'и назови поимённо — `--neighbour "test/=tests"`: запрет без имени соседа worker пытается обойти.]',
   '--neighbour “{pair}”: expected the form “path=track”': '--neighbour «{pair}»: нужна форма «путь=track»',
   'Everything not listed below is yours. Neighbouring tracks run in parallel in their own worktrees; do not touch their files without need:': 'Всё, что не названо ниже, — твоё. Соседние track\'и идут параллельно в своих worktree, их файлы не трогай без нужды:',
   '- `{path}` — track “{track}”;': '- `{path}` — track «{track}»;',
@@ -106,17 +83,10 @@ export const messages = {
   ' {scoped} of {entries} carry a `when` scope: on untouched paths they are skipped, and the runner prints them as “not run N”. A skip never adds to the green count — name it in the report separately.': ' Область `when` несут {scoped} из {entries}: на нетронутых путях они пропускаются, и раннер печатает их числом «не запущено N». Пропущенное к зелёным не прибавляется — назови его в отчёте отдельно.',
   'Project gates are green by count: `{cli} gates` prints the summary “gates N, green N”. Their contents: {list}.{scopeNote} Read the exit code of the command, not of a pipe: `cmd > out; echo $?`.': 'Гейты проекта зелёные числом: `{cli} gates` печатает итог «гейтов N, зелёных N». Их состав — {list}.{scopeNote} Код возврата смотри у команды, а не у пайпа: `cmd > out; echo $?`.',
   '- **Take numbers from the run by measurement, not by feel**: a live wall clock measures your neighbours, an exit code is read from the command rather than the pipe, and an incomplete grep result looks as confident as a complete one. Not measured — write it as a hypothesis.\n': '- **Число из захода снимай замером, а не на глаз**: настенные часы при живом заходе меряют соседей, код возврата смотрится у команды, а не у пайпа, неполный ответ грепа выглядит так же уверенно, как полный. Не замерил — пиши предположением.\n',
-  // lib/changelog.js
-  '--since “{since}”: expected X.Y.Z': '--since «{since}»: нужна форма X.Y.Z',
   '--to “{to}”: expected X.Y.Z': '--to «{to}»: нужна форма X.Y.Z',
-  'no entries after v{since} and through v{to}': 'записей после v{since} и до v{to} нет',
-  'no entries through v{to}': 'записей до v{to} нет',
-  // lib/config.js
   '{config}: prefix “{shown}” — expected 2–6 uppercase Latin letters or digits, starting with a letter': '{config}: prefix «{shown}» — нужны 2–6 заглавных латинских букв или цифр, первая буква',
   '{config}: docs “{docs}” — expected a relative path inside the project': '{config}: docs «{docs}» — нужен относительный путь внутри проекта',
   '{config}: cli must be a non-empty command string': '{config}: cli — непустая строка команды',
-  '{config}: tools must be a unique array of claude, cursor, codex': '{config}: tools — список без повторов из claude, cursor, codex',
-  '{config}: hooks must be a unique array of claude, cursor, codex': '{config}: hooks — список без повторов из claude, cursor, codex',
   '{config}: version “{version}” — expected X.Y.Z': '{config}: version «{version}» — нужна форма X.Y.Z',
   'source “{source}” is not a local file URL — use a file URL naming a local Git repository': 'source «{source}» — некорректный локальный file URL; укажи file URL локального Git-репозитория',
   'source “{source}” does not exist — set source to a local Git repository or a remote locator': 'source «{source}» не существует — укажи локальный Git-репозиторий или адрес удалённого источника',
@@ -146,9 +116,7 @@ export const messages = {
   '{config} was not found in {cwd} or its parents — run backslop init first': '{config} не найден ни в {cwd}, ни выше — сначала backslop init',
   'top level must be an object': 'верхний уровень должен быть объектом',
   'must be ru or en': 'нужен ru или en',
-  'expected a unique array of claude, cursor, codex, [] for no adapters': 'нужен список без повторов из claude, cursor, codex, [] — без adapters',
   '{field} is missing — {reason}; add it to {config} by hand: init reads the config first and cannot add the field': 'поля {field} нет — {reason}; допиши его в {config} руками: init сначала читает конфиг и сам поле не добавит',
-  // lib/fold.js
   '--older-than expects a YYYY-MM-DD date, not “{value}”': '--older-than ждёт дату ГГГГ-ММ-ДД, а не «{value}»',
   '--older-than cannot be combined with a task number: the age filter selects accumulated entries, not a named task': '--older-than с номером задачи не сочетается: отбор по возрасту — про накопленное, а не про названную задачу',
   '--embed-missing cannot be combined with a task number: folding a single task always puts the body into the message draft': '--embed-missing с номером задачи не сочетается: одиночная свёртка кладёт тело в заготовку сообщения всегда',
@@ -189,7 +157,6 @@ export const messages = {
   'Task directories leave the tree; numbers and outcomes remain as journal lines. A line with a revision names the commit that {cli} show N reads the body from; the lines with “—” ({bare}) have none: {bodies}.': 'Каталоги задач уходят из дерева, номера и исходы остаются строками журнала. Строка с ревизией называет коммит, из которого тело достаёт {cli} show N; у строк с «—» ({bare}) ревизии нет: {bodies}.',
   'their bodies are below, in this message, and {cli} show N finds them here': 'их тела — ниже, в этом сообщении, и {cli} show N находит их здесь',
   'their bodies left with the directories and are kept neither in this message nor in history': 'их тела ушли вместе с каталогами и не сохранены ни в этом сообщении, ни в истории',
-  // lib/gates.js
   '--base {base}: git diff failed — {why}': '--base {base}: git diff отказал — {why}',
   '--base {base}: git did not report the tree state, so the path set cannot be computed': '--base {base}: git не отдал состояние дерева, набор путей не посчитать',
   'plus': 'плюс',
@@ -215,66 +182,29 @@ export const messages = {
   'no commits yet': 'коммитов ещё нет',
   'clean': 'чисто',
   'dirty': 'нечисто',
-  // lib/hook.js
-  'unknown hook event “{event}”: expected session-start or stop': 'неизвестное событие хука «{event}»: ожидается session-start или stop',
-  'harness “{harness}” is not claude, cursor or codex': 'харнесс «{harness}» — не claude, cursor и не codex',
-  'hook skipped: {cause}': 'хук пропущен: {cause}',
-  'missing-link baseline exceeds {limit} bytes; using changed-file filtering': 'baseline отсутствующих ссылок превышает {limit} байт. Хук использует фильтр по изменённым файлам',
-  'not a git repository': 'не git-репозиторий',
-  'the event on stdin cannot be read': 'событие со stdin не прочитать',
-  'the event on stdin is not a JSON object with a session_id': 'событие на stdin — не JSON-объект с session_id',
-  'lint errors in changed files were reported {limit} times in a row; the hook now exits 0, the errors stay:': 'ошибки lint в изменённых файлах выданы {limit} раза подряд; хук завершается с кодом 0, ошибки остались:',
-  'fix these errors in the files named above; do not bypass the hook': 'исправь эти ошибки в названных выше файлах; хук не обходи',
-  // lib/hooks-install.js
-  'agent hook file path contains a symlink: {link} — backslop does not write through a foreign link; replace it with a plain directory or file, or drop {harness} from --hooks': 'в пути файла хуков агента символическая ссылка: {link} — сквозь чужую ссылку backslop не пишет; замени её обычным каталогом или файлом либо убери {harness} из --hooks',
-  '{rel} is not a file': '{rel} — не файл',
-  '{rel} is not valid JSON ({cause}): init merges its hook records into the file and does not overwrite it — fix the file, or drop {harness} from --hooks': '{rel} — не JSON ({cause}): init вливает свои записи хуков в файл и не перезаписывает его — почини файл или убери {harness} из --hooks',
-  '{rel}: the top level is not an object — init merges its hook records into it and does not overwrite it': '{rel}: верхний уровень — не объект; init вливает в файл свои записи хуков и не перезаписывает его',
-  '{rel}: hooks is not an object — init merges its hook records into it and does not overwrite it': '{rel}: hooks — не объект; init вливает в файл свои записи хуков и не перезаписывает его',
-  '{rel}: hooks.{key} is not an array — init merges its hook records into it and does not overwrite it': '{rel}: hooks.{key} — не массив; init вливает в файл свои записи хуков и не перезаписывает его',
-  '{rel} written': '{rel} записан',
-  '{rel} removed': '{rel} удалён',
-  '{cause} — init refuses on it': '{cause} — на этом init откажет',
-  'backslop agent hook records for {harness} sit here, behind the symlink {link}, and the hooks field of {config} does not select {harness} — init does not remove records through a link: remove them by hand': 'здесь, за символической ссылкой {link}, записи хуков агента backslop для {harness}, а поле hooks в {config} {harness} не выбирает — сквозь ссылку init записи не снимает: удали их вручную',
-  'backslop agent hook records for {harness} sit here, but the hooks field of {config} does not select {harness} — run {cli} init': 'здесь записи хуков агента backslop для {harness}, а поле hooks в {config} {harness} не выбирает — запусти {cli} init',
-  'the agent hook record “{command}” runs another cli than this project’s {cli} — run {cli} init': 'запись хука агента «{command}» запускает не cli этого проекта {cli} — запусти {cli} init',
-  'the agent hook records of {harness} differ from what init writes: a duplicate or a record under another event — run {cli} init': 'записи хуков агента для {harness} расходятся с тем, что пишет init: дубль или запись под другим событием — запусти {cli} init',
-  'the {key} agent hook record of {harness} is missing: expected “{command}” — run {cli} init': 'нет записи хука агента {key} для {harness}: ожидается «{command}» — запусти {cli} init',
-  // lib/init.js
   'init cannot lay out the skeleton in it': 'init не разложит в нём скелет',
   '--dir “{dir}”: expected a relative path inside the project': '--dir «{dir}»: нужен относительный путь внутри проекта',
   '{config} already sets {key} = “{value}”; change it in the config, not with this flag': '{config} уже есть, и там {key} = «{value}»; менять — правкой конфига, не флагом',
   '--prefix “{prefix}”: expected 2–6 uppercase Latin letters or digits, starting with a letter': '--prefix «{prefix}»: нужны 2–6 заглавных латинских букв или цифр, первая буква',
   '--cli must be a non-empty command string': '--cli — непустая строка команды',
-  '--tools {tools}: {root} is the backslop repository itself (templates/ is the running tool\'s directory), adapter outputs are not laid out here; set up a stand in a directory of its own and run init --tools {tools} there': '--tools {tools}: {root} — репозиторий самого backslop (templates/ — каталог запущенного инструмента), adapter outputs здесь не раскладываются; стенд поднимай в своём каталоге: init --tools {tools} оттуда',
   '{rel} is not a file: init reads it as the documentation index': '{rel} — не файл: init читает его как индекс документации',
-  'probe is not declared in {config}: the block carries no mutation-probe requirement and the skill asks for a hand-made check without a command — declare the command in probe or describe the probe in a section of your own outside the block': 'probe в {config} не объявлен: блок не требует мутационной пробы, а скилл просит ручную проверку без команды — объяви команду полем probe или опиши пробу своим разделом вне блока',
+  'probe is not declared in {config}: the managed block carries no mutation-probe command — declare the command in probe or describe the probe in a section of your own outside the block': 'probe в {config} не объявлен: в управляемом блоке нет команды мутационной пробы — объяви команду полем probe или опиши пробу своим разделом вне блока',
   '{docs}/README.md already existed: link {adrRel} from it (a row in its table is the usual place), otherwise lint fails': '{docs}/README.md уже был: добавь в него ссылку на {adrRel} (обычно строкой таблицы), иначе lint красный',
   'init: {docs}/ (prefix {prefix}), files created {created}, left unchanged {skipped}': 'init: {docs}/ (префикс {prefix}), создано файлов {created}, оставлено как есть {skipped}',
-  'AGENTS.md: backslop block {agentsState}; CLAUDE.md: {state}; .gitignore: {ignoreState}': 'AGENTS.md: блок backslop {agentsState}; CLAUDE.md: {state}; .gitignore: {ignoreState}',
   'cli is pinned to v{pin}, but layout was generated by v{version}: run {cli} upgrade or update cli in {config}': 'пин в cli — v{pin}, а раскладку сделала v{version}: запусти {cli} upgrade или поправь cli в {config}',
-  'backslop is no longer in package.json devDependencies: restore it or change cli in {config} before rerunning init': 'backslop больше нет в devDependencies файла package.json: верни зависимость или измени cli в {config} перед повторным init',
-  'backslop is not in package.json devDependencies: add it or choose another --cli before init --hooks': 'backslop нет в devDependencies файла package.json: добавь зависимость или выбери другой --cli перед init --hooks',
-  'backslop is not in package.json devDependencies: restore it or change cli in {config} before upgrade': 'backslop нет в devDependencies файла package.json: верни зависимость или измени cli в {config} перед upgrade',
-  'backslop is declared in package.json but is not installed: run npm install before using the agent hooks': 'backslop объявлен в package.json, но не установлен: выполни npm install перед использованием хуков агента',
-  'installed backslop v{installed} is older than tool v{version}; update the declared backslop dependency ({spec}) to v{version} and run npm install': 'установлен backslop v{installed}, он старше версии инструмента v{version}; обнови объявленную зависимость backslop ({spec}) до v{version} и выполни npm install',
-  'installed backslop v{installed} is newer than tool v{version}; run init with the installed version or update cli to select it': 'установлен backslop v{installed}, он новее версии инструмента v{version}; запусти init установленной версией или измени cli, чтобы выбрать её',
-  'installed backslop version {installed} cannot be compared with tool v{version}; inspect the local package': 'версию установленного backslop {installed} нельзя сравнить с версией инструмента v{version}; проверь локальный пакет',
   'an unpinned cli fetches a fresh version on every run: run {cli} upgrade to pin v{version}': 'cli без пина тянет свежую версию при каждом запуске: запусти {cli} upgrade, он поставит пин v{version}',
-  'next: {cli} lint validates the layout; use the backslop-seed skill to populate docs; update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; наполнение — скилл backslop-seed («заполни docs по backslop»); обновление — {cli} upgrade',
   'next: {cli} lint validates the layout; update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; обновление — {cli} upgrade',
-  'next: {cli} lint validates the layout; an adapter installs the skills, including the one that populates docs: {cli} init --tools claude|cursor|codex; update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; скиллы, и с ними наполнение docs, ставит adapter: {cli} init --tools claude|cursor|codex; обновление — {cli} upgrade',
-  '--tools “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--tools «{raw}»: claude, cursor, codex через запятую или none',
-  '--hooks “{raw}”: a comma-separated list of claude, cursor, codex, or none': '--hooks «{raw}»: claude, cursor, codex через запятую или none',
+  'next: {cli} lint validates the layout; see INSTALL.md to seed docs, or install backslop-writer at project scope with npx skills add Velklish/backslop (without -g or --global); update with {cli} upgrade': 'дальше: {cli} lint — проверка скелета; порядок первичного заполнения документов — в INSTALL.md, при желании установи backslop-writer в проекте командой npx skills add Velklish/backslop (без -g и --global); обновление — {cli} upgrade',
+  'AGENTS.md: backslop block {agentsState}': 'AGENTS.md: блок backslop {agentsState}',
+  'skill link {href} points outside the project or at a missing target (line {line})': 'ссылка скилла {href} ведёт за пределы проекта или на отсутствующую цель (строка {line})',
+  'skills/{name}/SKILL.md is missing': 'нет skills/{name}/SKILL.md',
+  'skills/{name}/SKILL.md frontmatter name is {actual}, expected {name}': 'в frontmatter skills/{name}/SKILL.md имя {actual}, ожидалось {name}',
+  'skills/{name}/SKILL.md frontmatter description must be a non-empty JSON string': 'description в frontmatter skills/{name}/SKILL.md должна быть непустой JSON-строкой',
+  'skills/{name}/SKILL.md is larger than 7,500 bytes': 'skills/{name}/SKILL.md больше 7 500 байт',
+  '{rel} contains a template placeholder': '{rel} содержит шаблонную подстановку',
+  'skills/{name}/SKILL.md contains a template placeholder': 'skills/{name}/SKILL.md содержит шаблонную подстановку',
   '{config}: workflow must be recommended, tracker or docs-only': '{config}: workflow должен быть recommended, tracker или docs-only',
   '{config}: docs-only cannot enable completionRules; they apply only with task tracking': '{config}: в docs-only нельзя включить completionRules: они действуют только с трекером',
-  '{workflow} workflow does not support this npx CLI form: {cli}. Use an unquoted npx GitHub or backslop release spec with an exact pin, npx --no-install backslop, or a workflow-aware local command': 'режим {workflow} не поддерживает такую форму команды npx: {cli}. Укажи выпуск GitHub или backslop без кавычек с точным пином, npx --no-install backslop или локальную команду с поддержкой этого режима',
-  '{workflow} workflow needs an exact release pin newer than v{last}; run {cli} upgrade first': 'для {workflow} нужен точный пин на выпуск новее v{last}; сначала запусти {cli} upgrade',
-  '{cli} is pinned to v{pin}, which does not support {workflow} workflow. Upgrade the pin first to a release newer than v{last}, or explicitly configure a workflow-aware local CLI (--cli for a fresh init)': '{cli} закреплён на v{pin}, где нет режима {workflow}. Сначала обнови пин на выпуск новее v{last} или явно укажи локальную команду, которая поддерживает {workflow} (--cli при первой установке)',
-  'this checkout reports v{version}; generate a {workflow} layout with the configured release newer than v{last} ({cli}), or explicitly configure a workflow-aware local CLI': 'эта рабочая копия сообщает v{version}; создай раскладку {workflow} настроенным выпуском новее v{last} ({cli}) или явно укажи локальную команду с поддержкой {workflow}',
-  '{cli} resolves to package version v{installed}; upgrade the installed backslop to a release newer than v{last} before using {workflow} workflow, or explicitly configure a workflow-aware local CLI': '{cli} использует пакет v{installed}; перед включением {workflow} обнови установленный backslop до выпуска новее v{last} или явно укажи локальную команду с поддержкой {workflow}',
-  'v{target} does not support tracker workflow; upgrade to a release newer than v{last}': 'в v{target} нет режима tracker; обновись до выпуска новее v{last}',
-  'v{target} does not support docs-only workflow; upgrade to a release newer than v{last}': 'в v{target} нет режима docs-only; обновись до выпуска новее v{last}',
   '--workflow “{workflow}”: expected recommended, tracker or docs-only': '--workflow «{workflow}»: ожидается recommended, tracker или docs-only',
   '--workflow docs-only cannot be combined with another workflow': '--workflow docs-only нельзя сочетать с другим режимом',
   '{command} requires task tracking; this project uses docs-only. To opt in, run {cli} init --workflow tracker': 'для {command} нужен трекер, а этот проект использует docs-only. Чтобы включить трекер, запусти {cli} init --workflow tracker',
@@ -284,12 +214,7 @@ export const messages = {
   'documentation file missing or not a file — run {cli} init to restore the skeleton': 'файл документации отсутствует или это не файл — запусти {cli} init для восстановления скелета',
   '{out}: workflow instructions cannot be written through symlink {link}': '{out}: инструкции нельзя записать через символическую ссылку {link}',
   '{out}: not an untouched workflow guide — preserve or move your edits outside the guide, then run {cli} init --workflow {workflow}': '{out}: руководство не совпадает с шаблоном — сохрани или перенеси правки за пределы руководства, затем запусти {cli} init --workflow {workflow}',
-  '{out}: not a backslop-owned workflow guide — migrate will not overwrite it; move it and fix its links before retrying': '{out}: руководство не принадлежит backslop — migrate его не перезапишет; перенеси файл, поправь ссылки и повтори команду',
-  '{outRel}: foreign adapter output — rename it before applying the workflow selection': '{outRel}: файл не принадлежит backslop — переименуй его перед применением выбранного процесса',
   'workflow guides rewritten: {files}': 'руководства перезаписаны: {files}',
-  'agent hooks: {states}': 'хуки агента: {states}',
-  'not needed': 'не нужен',
-  '# no adapters selected — nothing is generated': '# adapters не выбраны — generated outputs не создаются',
   '{name} is a directory, expected a file': '{name} — каталог, а нужен файл',
   '{name}: not valid UTF-8 — convert it, then retry': '{name}: не UTF-8 — перекодируй файл, затем повтори',
   '{name}: a backslop block marker stands on its own line more than once — fix it manually': '{name}: маркер блока backslop стоит отдельной строкой больше одного раза — поправь руками',
@@ -302,15 +227,8 @@ export const messages = {
   '{head}; an older tool cannot generate this layout': '{head}, старой версией раскладку не делаю',
   'version stamp: v{from} → v{version}': 'штамп версии: v{from} → v{version}',
   'version stamp: missing → v{version}': 'штамп версии: не было → v{version}',
-  'adapter outputs: {outputs}': 'adapter outputs: {outputs}',
-  'adapter outputs: none': 'adapter outputs: нет',
-  // lib/lint.js
-  '--require-adapter “{tool}”: expected claude, cursor or codex': '--require-adapter «{tool}»: ожидается claude, cursor или codex',
-  'cannot be parsed: {message}': 'не разбирается: {message}',
-  'no version field — there is nothing to check the stamp, CHANGELOG section, and pins against': 'нет поля version — сверять штамп, секцию CHANGELOG и пины не с чем',
-  'package.json version v{version} differs from the {config} stamp v{stamp} — npm run release -- X.Y.Z --bump updates both': 'версия package.json v{version} расходится со штампом {config} v{stamp} — бампит оба npm run release -- X.Y.Z --bump',
-  'no “## v{version}” section — the released version has no entry': 'нет секции «## v{version}» — выпускаемая версия без записи',
-  'line {line}: pin {pin} — the tool is on v{version}': 'строка {line}: пин {pin} — инструмент на v{version}',
+  'no body file in {rev} — printing the commit message: the fold draft keeps the body there, and this task\'s sections are taken from it': 'тела файлом в {rev} нет — печатается сообщение коммита: заготовка свёртки кладёт тело туда, и из него берутся разделы этой задачи',
+  '{id}: the body does not open with “# {id} · …” — the message holds no body, or git\'s cleanup (commit.cleanup=strip) took its headings; printed as found': '{id}: тело не открывается строкой «# {id} · …» — сообщение без тела, либо чистка git (commit.cleanup=strip) сняла его заголовки; напечатано как есть',
   'non-printable bytes were not checked: {message}': 'непечатаемые байты не проверены: {message}',
   'NUL makes the file binary to git and grep, and searching it finds nothing': 'NUL делает файл бинарным для git и grep, и поиск по нему молчит',
   'an invisible control byte: neither an editor nor the output shows it': 'невидимый управляющий байт: в редакторе и в выводе его не видно',
@@ -325,6 +243,7 @@ export const messages = {
   'the path goes through the symlink {link}': 'путь идёт через symlink {link}',
   'the file is not UTF-8': 'файл не в UTF-8',
   '{cli} upgrade rewrites it': 'переставит {cli} upgrade',
+  'the guide has local edits': 'в руководстве есть локальные правки',
   'upgrade does not rewrite it ({why}) — edit it by hand': 'upgrade его не переписывает ({why}) — поправь руками',
   '{at}: bare {command} omits the cli installation restriction — use {cli} configured in {config}': '{at}: вызов {command} без флагов опускает запрет установки из cli — используй {cli}, заданный в {config}',
   'line {lineNo}: pin {pin} differs from cli — expected {expected}; {fix}': 'строка {lineNo}: пин {pin} расходится с cli — ожидается {expected}; {fix}',
@@ -336,10 +255,6 @@ export const messages = {
   'link target differs in Unicode normalization: {real} (link {href}, line {line})': 'цель ссылки отличается нормализацией Unicode: {real} (ссылка {href}, строка {line})',
   'link {href}: {where} has no anchor “{fragment}” — no heading or id by that name (line {line})': 'ссылка {href}: в {where} нет якоря «{fragment}» — ни заголовка, ни id с таким именем (строка {line})',
   'broken link {href} (line {line})': 'битая ссылка {href} (строка {line})',
-  'generated output for adapter {tool} is missing — run {cli} init': 'нет generated output для adapter {tool} — запусти {cli} init',
-  'owned adapter output is not a file — init refuses on it': 'owned adapter output не является файлом — init на нём отказывает',
-  'a foreign file without the {marker} marker sits at the {tool} adapter output path — init does not overwrite it: remove or rename the file and run {cli} init, or deselect the adapter': 'на пути adapter output {tool} чужой файл без маркера {marker} — init его не переписывает: убери или переименуй файл и запусти {cli} init, либо сними adapter',
-  'Claude stub is missing — run {cli} init': 'нет Claude stub — запусти {cli} init',
   'number {id} is already used by {rel}': 'номер {id} уже занят: {rel}',
   'first line is not “# {id} · Title”': 'первая строка не «# {id} · Заголовок»',
   'heading names {heading}, but filename names {id}': 'заголовок называет {heading}, имя файла — {id}',
@@ -384,8 +299,6 @@ export const messages = {
   'line {line}: tracker link {token} — documentation outlives the task record; write the contract, the rationale, or the measurement itself with its version and date': 'строка {line}: ссылка в трекер {token} — документация переживает запись задачи; напиши сам контракт, обоснование или замер с версией и датой',
   'line {line}: tracker URL {token} into this repository — documentation outlives the task record; write the contract, the rationale, or the measurement itself with its version and date': 'строка {line}: адрес трекера этого репозитория {token} — документация переживает запись задачи; напиши сам контракт, обоснование или замер с версией и датой',
   'gate 15: no origin remote — tracker URLs into this repository were not checked': 'гейт 15: нет remote origin — адреса трекера этого репозитория не проверены',
-  '(before the first section)': '(до первой секции)',
-  'line {line}: entry title “{title}” already exists in section “{section}” (line {prev}) — keep one revision': 'строка {line}: заголовок записи «{title}» уже есть в секции «{section}» (строка {prev}) — оставь одну редакцию',
   'ADR number {number} is already used by {name}': 'номер ADR {number} уже занят: {name}',
   'name does not match adr-NNN-<slug>.md': 'имя не по шаблону adr-NNN-<slug>.md',
   'documentation index is missing while ADRs exist': 'нет индекса документации, а ADR есть',
@@ -413,80 +326,18 @@ export const messages = {
   'card in {status}/ has “{field}” — only a queue/ card has it; delete the line': 'карточка в {status}/ несёт «{field}» — оно бывает только у карточки в queue/; удали строку',
   'queue/ card has “{field}” — the place it left queue/ with, dropped on entering; delete the line': 'карточка в queue/ несёт «{field}» — место, с которым она вышла из queue/, при входе оно снимается; удали строку',
   'a symlink leading out of the project — the tasks in it are not read; point the link inside the project or replace it with a directory': 'симлинк, ведущий за пределы проекта: задачи в нём не читаются; направь ссылку внутрь проекта или замени её каталогом',
-  // lib/lock.js
   'the numbering lock cannot be taken — {file}: {cause}': 'замок нумерации не взять — {file}: {cause}',
   'another `new` holds the numbering lock {lock} and did not release it in {seconds} s: run the command again; if no backslop process is running, delete the file (the next `new` can take over a lock older than {stale} s after rechecking its identity, without freeing the lock path)': 'другой `new` держит замок нумерации {lock} и не отпустил его за {seconds} с: запусти команду ещё раз; если ни один процесс backslop не работает, удали этот файл (следующий `new` может перехватить замок старше {stale} с после повторной проверки содержимого и возраста, не освобождая путь замка)',
-  // lib/log.js
   'merged into {target}': 'слита в {target}',
   'rejected': 'отклонена',
   'completed': 'выполнена',
   'batch {target}': 'пачкой {target}',
   'result.md names no outcome word — completed, rejected, or merged into {prefix}-N — in its first paragraph or heading: a bare “Closed” or an “Outcome:” marker is not an outcome, folding would read either as “completed”, and with no word at all it would write “—”': 'result.md не называет исход словом словаря — выполнена, отклонена, снята с плана или слита в {prefix}-N — ни в первом абзаце, ни в заголовке: голое «Закрыта» или маркер «Исход:» исходом не считаются, свёртка прочла бы их «выполнена», а без слова поставила бы «—»',
-  // lib/mdwalk.js
   '{rel}: the directory is not readable ({code}) — {what}; restore read access or move it out of the project': '{rel}: каталог не читается ({code}) — {what}; верни права на чтение или вынеси каталог из проекта',
   'links in it cannot be updated': 'ссылки в нём не обновить',
-  // lib/merge-changelog.js
-  'heading “{title}” occurs {n} times in the section, at most {limit} on either side': 'заголовок «{title}» встречается в секции {n} раз, у сторон не больше {limit}',
-  'the merge failed its own check and the file was not handed over: {fails}': 'слияние не прошло собственную проверку, файл не отдан: {fails}',
-  '{changelog} on the --ours side has no unreleased section (a “## …” heading that does not start with a version, or a top section whose version has no tag)': '{changelog} стороны --ours: нет секции невыпущенного (заголовок «## …», который не начинается с номера версии, или верхняя секция с версией без тега)',
-  'the unreleased section on the {side} side carries an unresolved {mark} mark: close the previous merge before merging on top of it': 'секция невыпущенного стороны {side} несёт незакрытую метку {mark}: разбери прошлое слияние, прежде чем сливать поверх',
-  'the {side} side has an unclosed code fence at line {line}: close it before merging': 'на стороне {side} незакрытый блок кода на строке {line}: закрой его перед слиянием',
-  'cannot write --out {file}: {cause}': 'не записывается --out {file}: {cause}',
-  'both --ours <ref> and --theirs <ref> are required: two CHANGELOG.md revisions from git': 'нужны --ours <ref> и --theirs <ref>: две редакции CHANGELOG.md из git',
-  '--base is empty: pass --base <ref>, the merge-base revision, or drop the flag': '--base пуст: нужен --base <ref> — ревизия базы слияния, или флаг убирается целиком',
-  'entries: ours {ours}, theirs {theirs}, merged {merged}': 'записей: ours {ours}, theirs {theirs}, в результате {merged}',
-  'theirs has no unreleased section — its entries were not read': 'у theirs нет секции невыпущенного — записи theirs не читались',
-  'unreleased section in {side} — “{title}”: the version has no tag': 'секция невыпущенного у {side} — «{title}»: тега у версии нет',
-  'written: {out}': 'записано: {out}',
-  'only in ours: {title}': 'только у ours: {title}',
-  'only in theirs: {title}': 'только у theirs: {title}',
-  'only in ours, bullet with no bold heading: {what}': 'только у ours, буллет без заголовка: {what}',
-  'only in theirs, bullet with no bold heading: {what}': 'только у theirs, буллет без заголовка: {what}',
-  'subgroup {subgroup} added under {heading}': 'подгруппа {subgroup} добавлена под {heading}',
-  'entries without a heading added at the top of {section}': 'записи без заголовка добавлены в начало {section}',
-  'heading {heading} added before {before}': 'заголовок {heading} добавлен перед {before}',
-  'heading {heading} added at the end of {section}': 'заголовок {heading} добавлен в конец {section}',
-  'repeated block in ours, the second occurrence dropped: {what}': 'повтор блока у ours, второе вхождение снято: {what}',
-  'repeated block in theirs, the second occurrence dropped: {what}': 'повтор блока у theirs, второе вхождение снято: {what}',
-  'removed relative to --base: {title}': 'снята относительно --base: {title}',
-  'bodies differ under one heading — both revisions kept under the {mark} mark, decide yourself: {conflicts}': 'разошлись тела одного заголовка — обе редакции оставлены под меткой {mark}, реши сам: {conflicts}',
-  'without --base a removed entry is indistinguishable from a neighbour’s new one — one-sided entries are kept': 'без --base снятая стороной запись неотличима от новой у соседа — односторонние записи сохранены',
-  '{marks} {mark} mark(s) left in the result — the conflict is not closed: pick a revision and remove the mark': 'в результате осталось меток {mark}: {marks} — конфликт не закрыт, выбери редакцию и убери метку',
-  'the ours side carries a repeated block and the second occurrence was dropped: {blocks}': 'сторона ours несёт повтор блока, второе вхождение снято: {blocks}',
   '“{name}”': '«{name}»',
-  'cannot read {ref}:{changelog} — {cause}': 'не читается {ref}:{changelog} — {cause}',
-  'cannot read the tag list — {cause}': 'не читается список тегов — {cause}',
-  // lib/migrate.js
-  '{dirty}: uncommitted edit — migrate would delete or edit the file and erase it with no trace in history; commit or revert the edit, then retry': '{dirty}: незакоммиченная правка — migrate удалил бы или поправил файл и стёр её без следа в истории; закоммить или откати правку, затем повтори',
-  ' — no git, uncommitted edits could not be checked': ' — git нет, незакоммиченных правок проверить нечем',
-  '{out}: the path goes through the symlink {link} — file left alone, the write would land behind the link': '{out}: путь идёт через symlink {link} — файл не тронут, запись ушла бы за ссылку',
-  '{out}: the file is gone, yet {linkers} still link it — fix or remove those links': '{out}: файла нет, а на него ещё ссылаются {linkers} — поправь или сними эти ссылки',
-  '{dirty}: uncommitted edit — migrate would rewrite the file from the template and erase it with no trace in history; commit or revert the edit, then retry': '{dirty}: незакоммиченная правка — migrate перерисовал бы файл из шаблона и стёр её без следа в истории; закоммить или откати правку, затем повтори',
   '{foreign}: a file of your own sits where backslop lays its roles document, and the block and the backlog README point to it — rename it, fix the links to it and run {cli} init': '{foreign}: на месте документа ролей backslop лежит ваш файл, а блок и README трекера ссылаются на него — переименуйте его, поправьте ссылки на него и запустите {cli} init',
-  '{foreign}: a file of your own sits where backslop lays its roles document — migrate would overwrite it; rename it and fix the links to it, then run migrate again': '{foreign}: на месте документа ролей backslop лежит ваш файл — migrate перезаписал бы его; переименуйте его, поправьте ссылки на него и запустите migrate снова',
-  '{dirty}: uncommitted edit — migrate would redraw the header from the template and erase an edit of the header with no trace in history, the entries stay; commit or revert the edit, then retry': '{dirty}: незакоммиченная правка — migrate перерисовал бы шапку из шаблона и стёр правку шапки без следа в истории, записи останутся; закоммить или откати правку, затем повтори',
-  '{out}: matches neither the {lang} nor the {other} render — kept until the next version update': '{out}: не совпадает ни с рендером {lang}, ни с рендером {other} — оставлен до следующего обновления версии',
-  '{out}: the path goes through the symlink {link} — rules not rewritten, the write would land behind the link': '{out}: путь идёт через symlink {link} — правила не перерисованы, запись ушла бы за ссылку',
-  'migrate: project is on v{version}': 'migrate: проект на v{version}',
-  'closed task journal docs/archive/LOG.md': 'журнал закрытых docs/archive/LOG.md',
-  'docs/ROADMAP.md leaves the layout': 'docs/ROADMAP.md уходит из раскладки',
-  'differs from the template of earlier versions': 'отличается от шаблона прежних версий',
-  'is still linked from {linkers}': 'на него ссылаются {linkers}',
   ' and ': ' и ',
-  '{out}: kept — {why}; delete it yourself or keep it as project content': '{out}: оставлен — {why}; удали его сам или держи как проектный документ',
-  'would delete {out}: equals the template of earlier versions and nothing links it{mark}{noGit}': 'удалить {out}: совпадает с шаблоном прежних версий, ссылок на него не осталось{mark}{noGit}',
-  'deleted {out}: equals the template of earlier versions and nothing links it{mark}{noGit}': 'удалён {out}: совпадает с шаблоном прежних версий, ссылок на него не осталось{mark}{noGit}',
-  'would edit {out}: the ROADMAP.md link lines removed{mark}{noGit}': 'поправить {out}: сняты строки со ссылкой на ROADMAP.md{mark}{noGit}',
-  'edited {out}: the ROADMAP.md link lines removed{mark}{noGit}': 'поправлен {out}: сняты строки со ссылкой на ROADMAP.md{mark}{noGit}',
-  '{head}; file formats cannot be migrated backwards': '{head}, назад формат не переводится',
-  'nothing to migrate: file format did not change from v{from} through v{version}': 'мигрировать нечего: формат файлов не менялся с v{from} до v{version}',
-  'nothing to migrate: file format did not change through v{version}': 'мигрировать нечего: формат файлов не менялся до v{version}',
-  'migration through v{since}: {title}{mark}': 'миграция до v{since}: {title}{mark}',
-  'already match': 'уже совпадают',
-  'would rewrite {names}': 'перерисовать {names}',
-  'rewritten {names}': 'перерисованы {names}',
-  'tracking and archive rules from the v{version} template: {what}{mark}{noGit}': 'правила ведения и архива из шаблона v{version}: {what}{mark}{noGit}',
-  // lib/mv.js
   'Evidence: {evidence}': 'Улика: {evidence}',
   '{id} is archived; restore a closed task manually and deliberately': '{id} в архиве; вернуть закрытую задачу — руками, осознанно',
   '{id} is already in {target}/': '{id} уже в {target}/',
@@ -504,7 +355,6 @@ export const messages = {
   '“Context” became “Evidence”': '«Контекст» стал «Уликой»',
   'outgoing links recalculated from the new directory': 'исходящие ссылки пересчитаны от нового каталога',
   'task links updated: {relinked}': 'ссылки на задачу поправлены: {relinked}',
-  'task numbers and a status are required: {cli} mv <N…> <{statuses}> [--top | --after M | --restore] [--evidence "…"]': 'нужны номер и статус: {cli} mv <N…> <{statuses}> [--top | --after M | --restore] [--evidence "…"]',
   'unknown status “{target}”; expected {statuses}. Close tasks with {cli} archive': 'статус «{target}» неизвестен; есть {statuses}. Закрытие — {cli} archive',
   '--top, --after and --restore are only valid when moving to queue': '--top, --after и --restore имеют смысл только при переводе в queue',
   'several numbers have no single position: --top and --after take one number; --restore reads the number from each task header': 'у нескольких номеров нет одного места: --top и --after — только с одним номером; --restore берёт число из шапки каждой задачи',
@@ -516,21 +366,17 @@ export const messages = {
   '“{field}: minor” added — adjust it if this is a hypothesis of a costlier finding': '«{field}: minor» дописана — поправь, если это гипотеза более дорогой находки',
   'complete the “Deferred” section with a reason and return condition or lint will fail': 'заполни раздел «Отложено»: причина и условие возврата — без них lint красный',
   '{ids}: no evidence for minor/ — the “Evidence” section is missing, empty, or a [TODO] placeholder, and the entry goes to a batch without review.': '{ids}: в minor/ без улики — раздела «Улика» нет, он пуст или в нём заглушка [TODO], а запись уезжает в пачку без разбора.',
-  'Give it with the flag: {cli} mv N minor --evidence "…" — a path with a line, a command with its output and exit code, or a measurement with a number.': 'Дай улику флагом: {cli} mv N minor --evidence "…" — путь со строкой, команда с выводом и кодом или замер числом.',
   '- **Deferred:** {date}': '- **Отложена:** {date}',
   '- **Reason:** [TODO]': '- **Причина:** [TODO]',
   '- **Return condition:** [TODO: what must happen before this returns to the queue]': '- **Условие возврата:** [TODO: что должно случиться, чтобы вернуть в очередь]',
   'placeholder-only sections removed: {sections}': 'сняты разделы из одних заглушек: {sections}',
   '{flags} cannot be used together: there is one position': '{flags} вместе не сочетаются: место одно',
-  // lib/new.js
-  'slug is required: {cli} new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <level>] [--hypothesis]]]': 'нужен slug: {cli} new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <уровень>] [--hypothesis]]]',
   '--top is only valid together with --queue': '--top имеет смысл только вместе с --queue',
   '--minor is a finding: --parent N[.M] is required': '--minor — находка: нужен --parent N[.M]',
   '--minor and --queue cannot be used together: a minor waits for a batch, not for the queue': '--minor и --queue вместе не сочетаются: minor ждёт пачки, а не очереди',
   '--hypothesis and --evidence are only valid together with --minor': '--hypothesis и --evidence имеют смысл только вместе с --minor',
   '--cost is a finding label: --parent N[.M] is required': '--cost — метка находки: нужен --parent N[.M]',
   '--cost minor needs --minor: a minor finding waits in minor/ for a batch': '--cost minor требует --minor: minor-находка ждёт пачки в minor/',
-  '{items}: a Cost above minor needs the hypothesis mark in minor/ — such a finding is fixed now, not queued for a batch. Write the field as “{example}” by hand, or file the finding again with {cli} new <slug> --parent N --minor --cost <level> --hypothesis --evidence "…"': '{items}: Цена выше minor в minor/ требует пометки гипотезы — такая находка чинится сейчас, а не ждёт пачки. Впиши поле как «{example}» руками либо заведи находку заново: {cli} new <slug> --parent N --minor --cost <level> --hypothesis --evidence "…"',
   '--cost {cost}: levels are {levels}': '--cost {cost}: уровни — {levels}',
   '--cost {level} without --hypothesis: critical and major with evidence are fixed now, not queued for a batch; a hypothesis takes --hypothesis': '--cost {level} без --hypothesis: critical и major с уликой чинятся сейчас, а не ждут пачки; гипотеза — с флагом --hypothesis',
   'entry remains in triage/ until review; move it to the queue with {cli} mv <N> queue': 'запись лежит в triage/ до разбора; в очередь — {cli} mv <N> queue',
@@ -540,13 +386,11 @@ export const messages = {
   '  a path with a line          lib/new.js:97': '  путь со строкой            lib/new.js:97',
   '  a command, output, and code “backslop lint” → exit 1, “the [TODO] placeholder remains”': '  команда с выводом и кодом  «backslop lint» → код 1, «осталась заглушка [TODO]»',
   '  a measurement with a number 25 files out of 26 name the signature': '  замер числом               25 файлов из 26 называют сигнатуру',
-  // lib/seed.js
   'exactly one mode is required: {cli} seed --scan [--json] | --queue-reference': 'нужен ровно один режим: {cli} seed --scan [--json] | --queue-reference',
   '--json belongs to --scan only: --queue-reference creates files rather than printing a list': '--json есть только у --scan: --queue-reference заводит файлы, а не печатает список',
   'gate candidates {gates}, subsystem candidates {subsystems}': 'кандидатов в gates {gates}, в подсистемы {subsystems}',
   'gate candidates (selection is yours: no secrets, network, or database):': 'кандидаты в gates (отбор за тобой: без секретов, сети и БД):',
   'subsystem candidates (which are real is for the agent and owner to decide):': 'кандидаты в подсистемы (какие настоящие — решают агент и владелец):',
-  '{rel}: the path holds ", $, `, \\ or % — no dotnet command offered, quote the path by hand': '{rel}: в пути есть ", $, `, \\ или % — команду dotnet не предлагаю, закавычь путь руками',
   '{index} is missing — the agent writes the subsystem table, this command only reads it': 'нет {index} — таблицу подсистем пишет агент, команда её только читает',
   'Reference': 'Справочник',
   'row “{label}”: {href} does not yield a slug — create the task by hand': 'строка «{label}»: из {href} не выходит slug — заведи задачу руками',
@@ -555,7 +399,6 @@ export const messages = {
   'slug {base}: {href} and {otherHref} are different files; the task for {href} took slug {slug}': 'slug {base}: {href} и {otherHref} — разные файлы; задача для {href} получила slug {slug}',
   'slug {base} is taken by the task {task} for another file; the task for {href} took slug {slug}': 'slug {base} занят задачей {task} другого файла; задача для {href} получила slug {slug}',
   'seed --queue-reference: tasks created {created}, skipped as already seeded {skipped}': 'seed --queue-reference: заведено задач {created}, пропущено как уже посеянные {skipped}',
-  // lib/show.js
   'task number is required: {cli} show <N>': 'нужен номер задачи: {cli} show <N>',
   'task {label} was not found in any status directory, the archive, or the journal': 'задачи {label} нет ни в одном каталоге статуса, ни в архиве, ни в журнале',
   '{id} is not folded — its body sits in the tree: {rel}': '{id} не свёрнута — её тело лежит в дереве: {rel}',
@@ -563,10 +406,7 @@ export const messages = {
   '{id}: the {logRel} line names no commit, no commit message holds a section of its body, and history holds no commit whose subject starts with “{id}: ” — the body cannot be retrieved': '{id}: строка {logRel} коммита не называет, раздела её тела нет ни в одном сообщении коммита, и коммита с заголовком «{id}: …» в истории нет — тело не достать',
   'attachments': 'вложения',
   'attachments are listed by path: git show {rev}:./<path> prints one': 'вложения названы путём: git show {rev}:./<путь> печатает файл',
-  'no body file in {rev} — printing the commit message: the fold draft keeps the body there, and this task\'s sections are taken from it': 'тела файлом в {rev} нет — печатается сообщение коммита: заготовка свёртки кладёт тело туда, и из него берутся разделы этой задачи',
   'git show {rev}: {cause} — the commit named by the {logRel} line is not readable in this clone': 'git show {rev}: {cause} — коммит из строки {logRel} в этом клоне не читается',
-  '{id}: the body does not open with “# {id} · …” — the message holds no body, or git\'s cleanup (commit.cleanup=strip) took its headings; printed as found': '{id}: тело не открывается строкой «# {id} · …» — сообщение без тела, либо чистка git (commit.cleanup=strip) сняла его заголовки; напечатано как есть',
-  // lib/status.js
   '(untitled)': (p) => (p.of === 'entry' ? '(без названия)' : '(без заголовка)'),
   'Active': 'В работе',
   'taken': 'взята',
@@ -574,13 +414,11 @@ export const messages = {
   'Deferred': 'Отложено',
   'no scope': 'без области',
   'Archive': 'Архив',
-  // lib/tasks.js
   '{file} already exists and is not overwritten': '{file} уже существует и не перезаписывается',
   'hypothesis': 'гипотеза',
   'task number “{raw}” is invalid: expected N or N.k, optionally prefixed with {prefix}-': 'номер задачи «{raw}» не разбирается: нужен N или N.k, можно с префиксом {prefix}-',
   'number {id} is used twice: {files} — assign distinct numbers; lint reports this too': 'номер {id} занят дважды: {files} — разведи номера, lint это тоже покажет',
   'branch {branch}': 'ветка {branch}',
-  'Unverified does not excuse missing evidence — it makes it an assumption: --evidence "presumably …".': 'Не проверено — это не пропуск улики, а предположение: --evidence "предположительно …".',
   'queue task {label} has no integer “{field}” — fix it first': 'у задачи {label} в очереди нет целого «{field}» — сначала поправь его',
   'task {label} is not in the queue — --after expects a task from queue/': 'задачи {label} в очереди нет — --after ждёт задачу из queue/',
   'file is not tracked by git — moved without git mv': 'файл не в индексе git — перенесён без git mv',
@@ -598,12 +436,6 @@ export const messages = {
   'Finding discovered while working on {id}.': 'Находка при работе над {id}.',
   'Evidence: [TODO: file path or command output]': 'Улика: [TODO: путь к файлу или команда с выводом]',
   'Quote a file inside a “<!-- quote:path --> … <!-- /quote -->” block rather than by line number: numbers drift silently, the block is guarded by lint. If unverified, state it as an assumption.': 'Цитату файла оборачивай в блок «<!-- quote:путь --> … <!-- /quote -->», а не давай номером строки: номера уезжают молча, за блоком следит lint. Не проверено — написать как предположение.',
-  // lib/templates.js
-  '{file} frontmatter name is not a valid JSON string': '{file}: name во фронтматтере — не валидная JSON-строка',
-  '{file} frontmatter has no name': '{file}: во фронтматтере нет name',
-  '{file} frontmatter name is {name}, expected {skill}': '{file}: name во фронтматтере — {name}, ожидался {skill}',
-  '{file} frontmatter description is not a valid JSON string': '{file}: description во фронтматтере — не валидная JSON-строка',
-  '{file} frontmatter has no description': '{file}: во фронтматтере нет description',
   'templates/en/ is missing': 'templates/en/ нет',
   'templates/{rel}: ru twin of templates/en/{rel} is missing': 'templates/{rel}: нет русского близнеца templates/en/{rel}',
   'templates/{rel} has no en source templates/en/{rel}': 'templates/{rel}: нет английского исходника templates/en/{rel}',
@@ -615,7 +447,6 @@ export const messages = {
   'templates/{layer}{rel} placeholder {{{name}}} has no key in vars': 'templates/{layer}{rel}: подстановке {{{name}}} не передан ключ',
   'TEMPLATE_KEYS: {key} is declared but no template uses it': 'TEMPLATE_KEYS: ключ {key} объявлен, но ни один шаблон его не берёт',
   '{rel}: placeholder {m} is given no key {key}': '{rel}: подстановке {m} не передан ключ {key}',
-  // lib/tracks.js
   'there is no git repository: worktrees and run branches cannot be listed': 'git-репозитория нет: перечислять worktree и ветки захода нечем',
   '  merged into HEAD': '  влит в HEAD',
   '  not merged into HEAD': '  не влит в HEAD',
@@ -628,10 +459,8 @@ export const messages = {
   '  nothing uncommitted': '  незакоммиченного нет',
   '  locked — git worktree unlock, then remove': '  заблокирован — git worktree unlock, потом remove',
   'tracks: worktrees and branches {entries}, not merged {notMerged}': 'tracks: worktree и веток {entries}, не влитых {notMerged}',
-  // lib/links.js
   'links needs --external: local links are checked by {cli} lint': 'links требует --external: локальные ссылки проверяет {cli} lint',
   'links: {urls} urls, {dead} dead, {unverified} unverified': 'links: адресов {urls}, мёртвых {dead}, непроверенных {unverified}',
-  // lib/upgrade.js
   '{rel}: the path goes through the symlink {link} — pin not rewritten, the write would land behind the link': '{rel}: путь идёт через symlink {link} — пин не переставлен, запись ушла бы за ссылку',
   '{rel}: not valid UTF-8 — pin not rewritten; convert it, then rerun upgrade': '{rel}: не UTF-8 — пин не переставлен; перекодируй файл и повтори upgrade',
   'step “{command}” — {why}. {recovery}': 'шаг «{command}» — {why}. {recovery}',
@@ -644,20 +473,16 @@ export const messages = {
   'upgrade: {label} → v{target} ({both}source {source})': 'upgrade: {label} → v{target} ({both}источник {source})',
   'gates with the new pin: {changed} of {gates}': 'gates с новым пином: {changed} из {gates}',
   'cli “{cli}” is not an npx github:… or npx backslop@X.Y.Z pin: its pin is unchanged; update the installation yourself': 'cli «{cli}» не в форме npx github:… или npx backslop@X.Y.Z: пин не меняется, обнови установку сам',
-  '--dry-run: nothing was written; the real run would probe the new version, update the pin, run migrate and init with it, move pins in live files, then print CHANGELOG entries': '--dry-run: ничего не записано; дальше были бы пробный запуск новой версии, пин, migrate и init новой версией, пин в живых файлах, выжимка CHANGELOG',
   'Pin and version stamp were not changed — fix the problem, then retry {cli} upgrade{to}': 'Пин и штамп не тронуты — повтори {cli} upgrade{to} после починки',
   '“{newCli} version” printed no “backslop X.Y.Z” line. {recovery}': '«{newCli} version» не напечатал строку «backslop X.Y.Z». {recovery}',
   'cli still runs v{probed}, not v{target} — update the installation, then retry': 'cli всё ещё запускает v{probed}, а не v{target} — обнови установку, затем повтори',
-  '{newCli} migrate && {newCli} init, then {newCli} upgrade for live pins': '{newCli} migrate && {newCli} init, затем {newCli} upgrade для живых пинов',
   'pin updated; finish manually: {finish}': 'пин переставлен; дальше сам: {finish}',
   'Pin is already v{target}: finish manually with {finish}': 'Пин уже v{target}: доведи руками — {finish}',
   'Finish manually with {finish}': 'Доведи руками — {finish}',
   'pin in prose: {rewritten} files': 'пин в прозе: {rewritten} файлов',
-  'Upgrade completed; only the CHANGELOG summary failed to print': 'Обновление прошло, не напечаталась только выжимка CHANGELOG',
   'tag v{target} does not exist in {source}; available: {tags}': 'тега v{target} в {source} нет; есть: {tags}',
   'tag v{target} does not exist in {source}; available: none': 'тега v{target} в {source} нет; есть: ни одного',
   'pins cannot be read from it': 'пины в нём не прочитать',
-  // lib/util.js
   'killed by {signal}': 'оборван сигналом {signal}',
   'exit code {status}': 'код {status}',
   'timed out after the {min}-min cap': 'превысил потолок {min} мин',
@@ -672,18 +497,54 @@ export const messages = {
   'extra argument “{extra}”: the command takes no positional arguments; quote a value with spaces': 'лишний аргумент «{extra}»: команда не принимает позиционных аргументов; значение с пробелами берётся в кавычки',
   'extra argument “{extra}”: at most {limit} positional argument{s}; quote a value with spaces': 'лишний аргумент «{extra}»: позиционных аргументов не больше {limit}; значение с пробелами берётся в кавычки',
   'cannot be parsed': 'не разбирается',
-  // lib/version.js
   'version does not parse: “{raw}”': 'версия не разбирается: «{raw}»',
   'version stamp v{version} is newer than tool v{tool}: update the installation or cli pin': 'штамп v{version} новее инструмента v{tool}: обнови установку или пин в cli',
-  // bin/backslop.js
   'unknown command “{name}”; see {cli} help': 'неизвестная команда «{name}»; список — {cli} help',
+  "slug is required: {cli} adr <slug> [--title \"…\"]": "нужен slug: {cli} adr <slug> [--title \"…\"]",
+  "{file} already exists, including case-insensitive filename collisions": "{file} уже существует с таким же именем или с отличием только в регистре",
+  "{rel} is a symlink — archive writes are refused": "{rel} — символическая ссылка, запись в архив запрещена",
+  "{rel}: result.md exists but task.md is missing — refusing to reuse an old result": "{rel}: есть result.md, но нет task.md — нельзя использовать старый результат повторно",
+  "task numbers are required: {cli} brief <N…> [--track \"…\"] [--neighbour \"path=track\"] [--entry \"…\"] [--autonomy \"…\"] [--handover \"…\"] [--measurements] [--require-complete]": "нужны номера задач: {cli} brief <N…> [--track \"…\"] [--neighbour \"path=track\"] [--entry \"…\"] [--autonomy \"…\"] [--handover \"…\"] [--measurements] [--require-complete]",
+  "[TODO: where the subject lives and what to read first — `--entry \"lib/guard.js, then docs/reference/03-cli.md\"`. Without a map the participant looks for the subject itself and pays for it in recon turns.]": "[TODO: где искать нужный код и что прочитать в первую очередь — `--entry \"lib/guard.js, затем docs/reference/03-cli.md\"`. Без этих сведений участник потратит первые ходы на поиск.]",
+  "[TODO: what the participant closes by its own decision and what it brings to the orchestrator — `--autonomy \"…\"`. Without this list a fork leaves as a question on the bus and the participant waits for the answer.]": "[TODO: что участник решает сам и с чем обращается к оркестратору — `--autonomy \"…\"`. Без списка участник будет отправлять вопросы в шину и ждать ответа.]",
+  "[TODO: the gate protocol and the header of the report — `--handover \"…\"`. The template sets the structure, the caller supplies the content: the format of those two lives outside backslop.]": "[TODO: порядок проверки гейтов и шапка отчёта — `--handover \"…\"`. Шаблон задаёт структуру, вызывающая сторона задаёт содержание и формат.]",
+  "[TODO: which directories are yours. Name neighbouring tracks explicitly — `--neighbour \"test/=tests\"`: a ban without a neighbour’s name invites the worker to work around it.]": "[TODO: какие каталоги закреплены за тобой. Укажи соседние треки явно — `--neighbour \"test/=tests\"`. Если не указать, кто отвечает за соседний каталог, участник может попытаться обойти запрет.]",
+  "{config}: lint must be an object": "{config}: lint должен быть объектом",
+  "{config}: lint.{field} is unknown": "{config}: неизвестное поле lint.{field}",
+  "{config}: lint.maxDocBytes must be a positive integer": "{config}: lint.maxDocBytes должен быть положительным целым числом",
+  "{config}: lint.allowAssets must be an array of non-empty strings": "{config}: lint.allowAssets должен быть массивом непустых строк",
+  "glossary evidence file does not exist inside the project: {path}": "файл улики glossary не существует внутри проекта: {path}",
+  "glossary evidence identifier {identifier} is not present in {path}": "идентификатор {identifier} из улики glossary отсутствует в {path}",
+  "documentation glossary is missing — run {cli} init to restore GLOSSARY.md": "нет glossary документации — запусти {cli} init, чтобы восстановить GLOSSARY.md",
+  "glossary contains a [TODO] placeholder": "в glossary осталась заглушка [TODO]",
+  "glossary has no ## Terms table": "в glossary нет таблицы ## Terms",
+  "glossary ## Terms table column 2 must be Code, EN, or Код": "во второй колонке таблицы ## Terms glossary должно быть Code, EN или Код",
+  "glossary term must not be empty": "термин glossary не должен быть пустым",
+  "glossary definition must be non-empty and at most 280 Unicode code points": "определение glossary не должно быть пустым и должно занимать не более 280 Unicode code points",
+  "retired glossary term appears in living documentation: {term}": "устаревший термин glossary встречается в живой документации: {term}",
+  "{out}: not an untouched backslop-owned workflow guide — preserve or move your edits outside the guide, then run {cli} init": "{out}: руководство не совпадает с шаблоном backslop — сохрани правки отдельно или перенеси их за пределы руководства, затем запусти {cli} init",
+  "unfolded task directory remains in the archive — run {cli} fold when it is ready": "в archive остаётся несвёрнутый каталог задачи — когда он готов, запусти {cli} fold",
+  "living documentation file is {bytes} bytes, above the {limit}-byte limit": "живой файл документации занимает {bytes} байт — это больше лимита {limit} байт",
+  "non-Markdown file in living documentation is not allowed: {file}": "в живой документации нельзя хранить файл не в Markdown: {file}",
+  "living documentation contains an inline [TODO] or [ASK] marker": "в живой документации остался встроенный маркер [TODO] или [ASK]",
+  "link {href} has an invalid code line range ({reason}; {lines} lines) at line {line}": "в строке {line} ссылка {href} указывает на неверный диапазон строк кода. Причина — {reason}, всего строк — {lines}",
+  "living documentation file is orphaned: link it from {readme}": "живой файл документации потерян: добавь ссылку на него из {readme}",
+  "quote target escapes the project root: {href}": "quote выходит за корень проекта: {href}",
+  "quote target must be a code or data file, not Markdown: {href}": "quote должен указывать на код или данные, а не на Markdown: {href}",
+  "Give it with the flag: {cli} mv N minor --evidence \"…\" — a path with a line, a command with its output and exit code, or a measurement with a number.": "Передай улику через флаг: {cli} mv N minor --evidence \"…\" — путь со строкой, команду с выводом и кодом возврата или численный результат замера.",
+  "task numbers and a status are required: {cli} mv <N…> <{statuses}> [--top | --after M | --restore] [--evidence \"…\"]": "нужны номера задач и статус: {cli} mv <N…> <{statuses}> [--top | --after M | --restore] [--evidence \"…\"]",
+  "{items}: a Cost above minor needs the hypothesis mark in minor/ — such a finding is fixed now, not queued for a batch. Write the field as “{example}” by hand, or file the finding again with {cli} new <slug> --parent N --minor --cost <level> --hypothesis --evidence \"…\"": "{items}: при Cost выше minor в minor/ нужна отметка гипотезы — такое замечание исправляют сразу, без очереди на пачку. Впиши «{example}» вручную или заведи замечание заново через {cli} new <slug> --parent N --minor --cost <level> --hypothesis --evidence \"…\"",
+  "slug is required: {cli} new <slug> [--title \"…\"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence \"…\" [--cost <level>] [--hypothesis]]]": "нужен slug: {cli} new <slug> [--title \"…\"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence \"…\" [--cost <level>] [--hypothesis]]]",
+  "{rel}: the path holds \", $, `, \\ or % — no dotnet command offered, quote the path by hand": "{rel}: путь содержит \", $, `, \\ или % — команда dotnet не предложена, заключи путь в кавычки вручную",
+  "Unverified does not excuse missing evidence — it makes it an assumption: --evidence \"presumably …\".": "Даже без проверки нужна улика. Укажи предположение через --evidence \"предположительно …\".",
+  "--dry-run: nothing was written; the real run would probe the new version, update the pin, run init with it, and move pins in live files": "--dry-run: ничего не записано. При обычном запуске инструмент проверит новую версию, обновит пин, запустит init новой версии и заменит пины в актуальных файлах",
 };
 
-// Regular-expression sources of the words the parsers in lib/ read from `lang: ru` project files;
-// the English words stay in lib/.
+// Regular-expression sources of the words the parsers in src/lib/ read from `lang: ru` project files;
+// the English words stay in src/lib/.
 export const parserWords = {
-  workerBoundaries: "Границы worker'а",
-  // Outcome words of result.md and journal lines (lib/log.js).
+  workerBoundaries: 'Границы работы',
+  // Outcome words of result.md and journal lines (src/lib/log.ts).
   not: 'не',
   merged: 'слит[аоы]|слиянием',
   into: 'в',
@@ -696,29 +557,7 @@ export const parserWords = {
   result: 'результат',
 };
 
-// docs/ROADMAP.md and its two docs/README.md lines as v0.9.0–v0.11.x rendered them in Russian.
-export const legacyRoadmap = [
-  '# Roadmap',
-  '',
-  'Куда движется {{project}}: цели и их обоснование. Документ живой: цель — направление, а не обязательство; приоритет и состав определяются сигналом от пользователей, а не этим списком. Конкретные задачи со статусами — `{{cli}} status` и каталоги [backlog/](backlog/README.md).',
-  '',
-  '## Цели',
-  '',
-  '[TODO: 3–7 целей. У каждой — что, зачем, от чего зависит, и ссылка на ADR или задачу, где цель прослеживается.]',
-  '',
-  '## Принцип приоритизации',
-  '',
-  '[TODO: чем решается порядок — болью из реальной работы, запросом владельца, дедлайном. Гипотеза уступает требованию, пришедшему из живой задачи.]',
-  '',
-].join('\n');
-
-export const legacyReadmeLines = {
-  intro: 'Канон документации проекта. Что делаем сейчас — `{{cli}} status`; куда движется проект — [ROADMAP.md](ROADMAP.md); почему устроено так, а не иначе — ADR в таблице ниже.',
-  introNow: 'Канон документации проекта. Что делаем сейчас — `{{cli}} status`; почему устроено так, а не иначе — ADR в таблице ниже.',
-  row: '| [ROADMAP.md](ROADMAP.md) | Направление и цели; задачи — в бэклоге | Живой |',
-};
-
-// Task header field and section names under the keys lib/tasks.js gives them.
+// Task header field and section names under the keys src/lib/tasks.ts gives them.
 export const fieldNames = {
   order: 'Порядок',
   previousOrder: 'Прежний порядок',
@@ -745,9 +584,9 @@ export const sectionNames = {
 export const help = (version) => `backslop — бэклог для слопа: задачи файлами, архив, ADR, скиллы процесса
 
 Команды:
-  init [--dir docs] [--prefix BS] [--cli <команда>] [--lang ru|en] [--tools <CSV|none>] [--hooks <CSV|none>]
+  init [--dir docs] [--prefix BS] [--cli <команда>] [--lang ru|en]
         [--workflow recommended|tracker|docs-only]
-                                                      разложить скелет docs, adapters, хуки агента, блок в AGENTS.md, backslop.json
+                                                      разложить скелет docs, блок в AGENTS.md, backslop.json
                                                       по умолчанию recommended; tracker не устанавливает рекомендуемый процесс
                                                       docs-only устанавливает документацию без трекера (новая установка)
   new <slug> [--title "…"] [--queue [--top]] [--parent N[.M] [--cost critical|major] [--minor --evidence "…" [--cost <уровень>] [--hypothesis]]]
@@ -780,28 +619,16 @@ export const help = (version) => `backslop — бэклог для слопа: �
   seed --scan [--json] | --queue-reference            кандидаты в gates и подсистемы с уликами;
                                                       задачи «Справочник: …» по таблице reference/
   status [--json]                                     сводка: в работе, очередь по порядку, отложено, triage, minor по областям
-  lint [--require-adapters] [--require-adapter <tool>]
-                                                      пятнадцать гейтов: ссылки, номера, раскладка бэклога, поля,
-                                                      архив, упоминания, CHANGELOG, таблица ADR, разбор triage,
-                                                      цитаты, версии релиза, плейсхолдеры шаблонов, журнал закрытых,
-                                                      непечатаемые байты, документация без трекера;
-                                                      adapter outputs, равенство шаблонов и предупреждения
-                                                      о версии и закрытом родителе
+  lint
+                                                      проверить ссылки, документы, glossary, архив, ADR, шаблоны,
+                                                      байты и записи задач
   gates [--keep-going] [--json] [--require-clean] [--dry-run] [--base <ref>]
                                                       прогнать команды из gates: код каждой, счёт зелёных, снимок дерева;
                                                       область when сверяется с грязным деревом, --base добавляет дифф к ref
   tracks [--json]                                     worktree и ветки захода: влиты ли, что не влито, что не закоммичено
   links --external [--json]                           запросить http(s)-ссылки документов и классифицировать каждую: ok, dead,
                                                       unverified; код 0 — все ok, 1 — есть dead, 2 — только unverified; не в gates
-  hook <session-start|stop> --harness <claude|cursor|codex>
-                                                      хук агента: событие stop гоняет lint и возвращает ход при ошибках
-                                                      в файлах, которые тронула сессия; JSON события читает из stdin
-  upgrade [--to X.Y.Z] [--dry-run] [--pin-only]       обновить проект: пин в cli, gates и живых файлах, migrate и init новой версией
-  migrate [--dry-run]                                 миграция формата файлов, правила ведения и архива из шаблона, штамп версии
-  changelog [--since X.Y.Z] [--to X.Y.Z]              выжимка CHANGELOG backslop между версиями
-  merge-changelog --ours <ref> --theirs <ref> [--base <ref>] [--out <файл>]
-                                                      слить две редакции CHANGELOG.md: записи секции невыпущенного
-                                                      по заголовку; результат в stdout или в --out, отчёт в stderr
+  upgrade [--to X.Y.Z] [--dry-run] [--pin-only]       обновить проект: пин в cli, gates и живых файлах, затем init новой версией
   version | --version | -v                            версия backslop
   help | --help | -h | <команда> --help               эта справка
 
