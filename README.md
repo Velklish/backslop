@@ -1,3 +1,5 @@
+> **Archived:** Development moved to [promptostack/backslop](https://github.com/promptostack/backslop) starting with v3.0.0.
+
 # backslop
 
 backslop is a Node.js 26+ CLI that keeps tasks, architectural
